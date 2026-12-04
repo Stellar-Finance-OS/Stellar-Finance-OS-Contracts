@@ -22,6 +22,20 @@ pub fn is_known_badge(badge: &Symbol) -> bool {
     KNOWN_BADGES.iter().any(|known| known == badge)
 }
 
+/// Lowest badge level.
+pub const MIN_LEVEL: u32 = 1;
+/// Highest badge level.
+pub const MAX_LEVEL: u32 = 3;
+
+/// `true` if `level` is within `MIN_LEVEL..=MAX_LEVEL`.
+pub const fn is_valid_level(level: u32) -> bool {
+    level >= MIN_LEVEL && level <= MAX_LEVEL
+}
+
+/// Most badge ids one subject may hold. Keeps `badges(subject)` and the
+/// per-subject index bounded.
+pub const MAX_BADGES_PER_SUBJECT: u32 = 16;
+
 /// Error codes are part of the public interface: never renumber, only append.
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, PartialOrd, Ord)]
