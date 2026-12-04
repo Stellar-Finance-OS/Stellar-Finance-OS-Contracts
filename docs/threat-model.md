@@ -66,6 +66,22 @@ Status: **pre-audit, testnet only.** Not upgradeable (no `update_current_contrac
 | R14 | Registry accumulates funds (`payee` = registry) | `register` rejects `payee == current_contract_address()` with `InvalidPayee`; `pay` always transfers payer → payee | `register_rejects_registry_as_payee`, property test `paid_never_exceeds_amount_and_registry_holds_nothing` |
 | R11 | Reusing a voided id makes events ambiguous | Ids are never freed per business; `InvoiceExists` even after `void` | `void_does_not_free_the_id_for_reuse` |
 
+### reputation-registry
+
+| # | Threat | Mitigation | Test(s) |
+|---|---|---|---|
+| P1 | Anyone but the issuer writes a badge (forgery, self-attestation) | `attest` and `revoke` call `require_auth()` on the **stored** issuer; there is no caller argument to spoof | `attest_rejects_wrong_signer`, `attest_rejects_subject_self_attesting`, `revoke_rejects_wrong_signer`, `revoke_rejects_subject_as_signer`, property test `only_the_issuer_can_write` |
+| P2 | Badge inflated beyond the scale | `level` must be 1–3 (`InvalidLevel`) | `attest_rejects_level_zero`, `attest_rejects_level_four`, property test `level_validation_matches_spec` |
+| P3 | Made-up badge ids clutter or mislead trust profiles | `badge` must be one of the four known ids (`UnknownBadge`) | `attest_rejects_unknown_badge`, `known_badges_match_readme` |
+| P4 | Stale reputation looks current | Every attestation has `expires_at` in the future at write time; `get` computes `expired` at read time | `attest_rejects_past_expiry`, `attest_rejects_expiry_equal_to_now`, `get_reports_expired_after_expires_at`, property test `expiry_validation_matches_spec` |
+| P5 | Revoked badge still shows | `revoke` deletes the record and its index entry | `revoke_removes_badge`, property tests `get_never_returns_a_badge_after_revoke`, `state_matches_model` |
+| P6 | Issuer key typo or loss during rotation locks the registry | Two-step rotation: `accept_issuer` needs the new issuer's signature and must match the pending proposal; until then the old issuer keeps full rights | `accept_issuer_rejects_wrong_signer`, `accept_issuer_rejects_a_different_address`, `second_proposal_replaces_first`, `pending_proposal_does_not_block_the_current_issuer` |
+| P7 | Old issuer keeps writing after rotation | Auth is always checked against the *current* stored issuer | `old_issuer_loses_rights_after_rotation` |
+| P8 | Unbounded per-subject index exhausts resource limits | At most `MAX_BADGES_PER_SUBJECT = 16` ids (`TooManyBadges`); re-attesting doesn't add a duplicate | `badge_index_rejects_more_than_max_ids`, `reattesting_does_not_duplicate_badge_id` |
+| P9 | Badge archived (TTL) while still being checked | Every read/write of a record or index bumps it to 30 days; the instance is bumped by every entrypoint | `attestation_ttl_is_extended_on_*`, `badge_index_ttl_is_extended_on_write_and_read`, `every_entrypoint_extends_instance_ttl` |
+| P10 | Business data leaks on-chain | Only `badge`, `level`, timestamps and `evidence_hash` are stored | Design / backend responsibility |
+| P11 | Hidden extra or missing `require_auth` | The recorded auth trees are asserted exactly | `attest_requires_exactly_the_issuer_auth`, `revoke_requires_exactly_the_issuer_auth`, `propose_issuer_requires_exactly_the_issuer_auth`, `accept_issuer_requires_exactly_the_new_issuer_auth`, `views_require_no_auth` |
+
 ## Residual risks and open items
 
 1. **Token trust (R8, V10).** The contracts accept any token address. Downstream systems must allow-list token contract IDs, e.g. testnet/mainnet USDC SAC.
