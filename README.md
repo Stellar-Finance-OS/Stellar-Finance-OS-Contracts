@@ -14,6 +14,10 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 | **`invoice-registry`** | Clients pay invoices **through the contract**, so every payment carries an event that names the exact invoice it settles. | ✅ built, tested |
 | **`reputation-registry`** | A business's **payment reputation badges** (e.g. _On-Time Payer_) are publicly verifiable and can only be written by the registered issuer. No business data on-chain. | ⬜ planned — [§10](#10-contract-planned-reputation-registry) |
 
+- 🗂️ **Open work:** [`BACKLOG.md`](BACKLOG.md) · **Done work:** [`ISSUES.md`](ISSUES.md) · **Changes:** [`CHANGELOG.md`](CHANGELOG.md)
+- 🤝 **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) — start with [First 30 minutes](#first-30-minutes)
+- 🔒 **Security:** [`SECURITY.md`](SECURITY.md) · [threat model](docs/threat-model.md) · 🤖 **AI agents:** [`AGENTS.md`](AGENTS.md)
+
 > [!IMPORTANT]
 > **Phase 2, testnet only.** The MVP runs on plain Stellar payments with off-chain approvals in the backend. These contracts layer on top once there are pilot users. They have **not been audited** and must not be deployed to mainnet until they are (see [§5](#5-security)).
 
