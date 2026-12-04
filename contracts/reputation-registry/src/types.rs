@@ -50,6 +50,34 @@ pub struct Record {
     pub evidence_hash: BytesN<32>,
 }
 
+/// What `get(subject, badge)` returns (README §10).
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Attestation {
+    pub badge: Symbol,
+    pub level: u32,
+    pub issued_at: u64,
+    pub expires_at: u64,
+    pub evidence_hash: BytesN<32>,
+    /// `true` once the ledger timestamp is `>= expires_at`. Computed at read
+    /// time, so stale reputation never looks current.
+    pub expired: bool,
+}
+
+impl Attestation {
+    /// Build the public view of `record` as seen at ledger time `now`.
+    pub fn from_record(badge: Symbol, record: Record, now: u64) -> Self {
+        Attestation {
+            badge,
+            level: record.level,
+            issued_at: record.issued_at,
+            expires_at: record.expires_at,
+            evidence_hash: record.evidence_hash,
+            expired: now >= record.expires_at,
+        }
+    }
+}
+
 /// Error codes are part of the public interface: never renumber, only append.
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, PartialOrd, Ord)]
