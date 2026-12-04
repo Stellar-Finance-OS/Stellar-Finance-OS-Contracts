@@ -364,11 +364,11 @@ Full analysis is in [`docs/threat-model.md`](docs/threat-model.md).
 No local Stellar CLI needed.
 
 1. Go to **Actions → Deploy (testnet) → Run workflow**.
-2. Enter the vault approvers as a JSON array, e.g. `["GABC…","GDEF…"]`, and the threshold.
+2. Enter the vault approvers as a JSON array, e.g. `["GABC…","GDEF…"]`, the threshold, and the `reputation-registry` issuer address.
 
-The workflow runs the tests, builds, deploys with a throwaway Friendbot-funded deployer, smoke-tests `get_policy`, regenerates `bindings/`, and **opens a PR** with the updated `deployments/testnet.json`.
+The workflow runs the tests, builds, deploys with a throwaway Friendbot-funded deployer, smoke-tests `get_policy` and the registry's `issuer()`, regenerates `bindings/`, and **opens a PR** with the updated `deployments/testnet.json`.
 
-The deployer key has no special rights: there is no admin, and control of the vault belongs to the approvers you pass in.
+The deployer key has no special rights: there is no admin. Control of the vault belongs to the approvers you pass in, and control of badges to the issuer.
 
 ### Option B: locally
 
