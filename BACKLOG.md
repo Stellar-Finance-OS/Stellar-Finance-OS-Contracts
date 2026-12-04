@@ -13,7 +13,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 | # | Item | Notes |
 |---|---|---|
 | RR-12 | Docs: threat model, coverage report, testnet runbook | |
-| RR-15 | Deploy workflow: issuer input + smoke test | |
 
 ## Operations
 
