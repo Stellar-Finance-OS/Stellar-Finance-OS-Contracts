@@ -21,3 +21,12 @@ pub struct Attested {
     pub expires_at: u64,
     pub evidence_hash: BytesN<32>,
 }
+
+/// `subject` no longer holds `badge`.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Revoked {
+    #[topic]
+    pub subject: Address,
+    pub badge: Symbol,
+}
