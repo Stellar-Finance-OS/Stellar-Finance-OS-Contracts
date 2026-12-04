@@ -508,6 +508,18 @@ Topics: `[<event name>, subject]`. Data: a map of the fields below.
 | `revoked` | `badge` | `revoke` |
 | `issuer_changed` | `old_issuer`, `new_issuer` | `accept_issuer` |
 
+### Errors (proposed)
+
+| Code | Name | Meaning |
+|---|---|---|
+| 1 | `NotIssuer` | Caller isn't the issuer |
+| 2 | `InvalidLevel` | `level` outside 1–3 |
+| 3 | `InvalidExpiry` | `expires_at` isn't in the future |
+| 4 | `UnknownBadge` | `badge` isn't one of the ids above |
+| 5 | `BadgeNotFound` | Nothing to revoke |
+| 6 | `TooManyBadges` | Subject would exceed 16 badge ids |
+| 7 | `NoPendingIssuer` | `accept_issuer` without a matching proposal |
+
 ## License
 
 Apache-2.0
