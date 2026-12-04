@@ -58,6 +58,7 @@ jobs:
           SKIP_BUILD: "1"
           VAULT_APPROVERS: ${{ inputs.approvers }}
           VAULT_THRESHOLD: ${{ inputs.threshold }}
+          REPUTATION_ISSUER: ${{ inputs.reputation_issuer }}
         run: ./scripts/deploy.sh testnet
 
       - name: Verify on-chain Wasm matches build
