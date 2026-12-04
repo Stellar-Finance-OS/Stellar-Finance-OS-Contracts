@@ -256,7 +256,7 @@ The link between the two worlds is always a **hash**:
 
 **TTL (archival):** Soroban archives entries whose time-to-live runs out. Every entrypoint extends the instance, and every read or write of a record extends that record, to about 30 days (`packages/common/src/ttl.rs`). Anything in active use never gets archived. Records untouched for about 30 days may be archived; they're not lost and can be restored with `stellar contract restore`.
 
-**Bounded by design:** at most 20 approvers, at most 16 badge ids per subject, and approval lists pruned of removed approvers. Every loop in the contracts has a fixed upper bound, so no call can grow beyond the network's resource limits as data accumulates.
+**Bounded by design:** at most 20 approvers, at most 16 badge ids per subject, and approval lists pruned of removed approvers. Every loop in the contracts has a fixed upper bound, so the work per call doesn't grow as data accumulates. Measuring the worst cases against network limits is [issue 4](PROPOSED_ISSUES.md#4-resource-cost-regression-tests-for-worst-case-calls).
 
 **Lifecycles at a glance:**
 
