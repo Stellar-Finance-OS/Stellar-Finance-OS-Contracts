@@ -190,6 +190,19 @@ sequenceDiagram
 
 Only the badge id, level, dates and a hash of the evidence go on-chain. No amounts, counterparties or invoice details.
 
+### End to end: one invoice, from issue to payout to reputation
+
+A worked example tying the three contracts together. **Acme** is a business with a 2-of-3 vault (approvers Alice, Bob, Carol). **Client Co** owes Acme 500 USDC.
+
+1. **Set up (once).** Acme's vault is deployed with `__constructor([alice, bob, carol], 2)`. The registries are shared contracts deployed once per network ([§6](#6-deploying)); their ids live in `deployments/<network>.json`.
+2. **Issue the invoice.** The backend stores the invoice document and computes two hashes: `id` (salted, so it can't be guessed) and `content_hash` (of the PDF). Acme signs `register(acme, id, USDC, 500, content_hash, payee = acme_vault)`. The invoice is now **Open** with `paid = 0`, and the `registered` event tells the indexer where payments will go.
+3. **Client pays, in two parts.** Client Co signs `pay(client, acme, id, 200)`, then `pay(client, acme, id, 300)`. Each call checks the invoice is Open and that the total won't exceed 500, updates `paid` **before** moving tokens, then transfers USDC **straight from Client Co to Acme's vault**. Each emits `paid { business, payer, amount, total_paid }`. The second payment flips the invoice to **Paid**. The indexer marks the invoice paid from the event alone; no memo parsing, no amount guessing. Paying more than is owed fails with `Overpayment`.
+4. **Pay a supplier from the treasury.** Alice signs `propose(alice, USDC, supplier, 300, memo_ref, expires_at)`, where `memo_ref` is the hash of the backend's payment request. Her approval counts automatically. Bob signs `approve(bob, id)`: 2 of 3, threshold met. Anyone can now call `execute(id)`. The vault re-checks the approvals against the **current** approver set, checks its balance, marks the proposal Executed, then transfers 300 USDC to the supplier.
+5. **Earn a badge.** Over the following months the badge engine sees, from `paid` events and its own records, that Acme settles its *own* supplier invoices on time. It produces evidence, hashes it, and the issuer multisig signs `attest(acme, on_time, 2, expires_at, evidence_hash)`.
+6. **Anyone verifies.** A prospective partner opens Acme's public trust profile in the app, which calls `get(acme, on_time)` on the registry: level 2, `expired: false`, signed by the issuer whose address is published. If the evidence later turns out to be wrong, the issuer calls `revoke`, and the badge disappears for everyone at once.
+
+What the chain guarantees along the way: funds can't leave the vault without two approvers; a payment can't be credited to the wrong invoice or the wrong business; an invoice can't be overpaid or voided after money arrived; and a badge can't be written by anyone but the issuer, nor look current after it expires.
+
 ---
 
 ## 2. Getting started
