@@ -5,6 +5,9 @@ on its GitHub issue (or open one) before starting, and follow
 [`CONTRIBUTING.md`](CONTRIBUTING.md). When an item is finished, move it to
 [`ISSUES.md`](ISSUES.md).
 
+The next round of contract and tooling work is written up in detail, with
+tasks and acceptance criteria, in [`PROPOSED_ISSUES.md`](PROPOSED_ISSUES.md).
+
 Every contract item must ship with tests for its happy path **and** every
 failure path (README §5), and `./scripts/check.sh` must pass.
 
