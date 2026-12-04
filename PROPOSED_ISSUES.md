@@ -200,3 +200,58 @@ undercuts the point of putting reputation on-chain.
 - `late` is computed in the same call that sets `status = Paid`, from the ledger timestamp, not from caller input.
 - Invoices with `due_at == 0` behave exactly as today, apart from the new fields.
 - `./scripts/check.sh` passes, and `invoice-registry/src/lib.rs` stays at 100% line coverage.
+
+---
+
+## 4. Resource-cost regression tests for worst-case calls
+
+**Labels:** `testing` `ci` `security` `all-contracts` · **Priority:** 🔴 High · **Size:** M
+
+### Problem
+
+Every Soroban transaction has hard network limits on CPU instructions, memory,
+and ledger entries read and written. A call that exceeds them **always fails**.
+For a vault, that means a proposal that can never execute, and funds that can't
+move. Nothing in the repo measures these costs today (no use of
+`env.cost_estimate()` anywhere), and several code paths grow with their inputs:
+
+- `approval-vault`: `count_valid_approvals` and `current_approvals` loop over
+  the approvals and call `policy.approvers.contains` for each one: up to
+  20 × 20 comparisons in `approve`, `execute` and `update_policy`, with
+  `MAX_APPROVERS = 20`.
+- `approval-vault`: `propose_policy_update` validates up to 20 approvers for
+  duplicates.
+- `reputation-registry`: `attest` / `revoke` read and rewrite the per-subject
+  badge index (up to `MAX_BADGES_PER_SUBJECT = 16` ids).
+- `invoice-registry`: `pay` makes a cross-contract `transfer`.
+
+Without measurements, a future change (more approvers, a bigger badge set,
+issue 1's timelock fields) could quietly push a worst case over the limit.
+
+### Proposed solution
+
+Add `costs.rs` test modules that run each worst case against the **built
+Wasm** (via `contractimport!` / registering the Wasm bytes, because soroban-sdk
+notes that native-registered contracts miss VM costs). Read
+`env.cost_estimate().resources()` (`instructions`, `mem_bytes`, read/write
+entry counts) and assert each one stays below a budget set at, say, **50% of
+the current network limits**. Record the measured numbers in a new
+`docs/costs.md`.
+
+### Tasks
+
+- [ ] Decide how tests get the Wasm: a `build.rs`-free approach is to run `./scripts/build.sh` in CI before a `cargo test --features wasm-costs` job
+- [ ] `approval-vault` worst cases: 20 approvers, threshold 20; `approve` that prunes many stale approvals after a policy change; `execute`; `update_policy` to a new 20-approver set
+- [ ] `invoice-registry`: `register`, partial `pay`, final `pay` into an `approval-vault` payee
+- [ ] `reputation-registry`: `attest` and `revoke` with a full index; `badges` with a full index
+- [ ] A shared helper with the network limits as named constants, each with a link to where it comes from
+- [ ] `docs/costs.md`: a table of measured instructions, memory and entries per call, plus how to regenerate it
+- [ ] CI: a `costs` job in `.github/workflows/ci.yml` that builds the Wasm and runs the cost tests
+- [ ] Mention the cost budget in `AGENTS.md` conventions and the PR template
+
+### Acceptance criteria
+
+- Each listed worst case has a test that fails if any metered resource exceeds its budget.
+- The tests use the optimized Wasm built by `stellar contract build`, not the native test registration.
+- `docs/costs.md` lists the current figures, and CI fails on a regression past the budget.
+- If any current worst case is already above 50% of a limit, the issue documents it and either lowers the bound (e.g. `MAX_APPROVERS`) or explains the margin.
