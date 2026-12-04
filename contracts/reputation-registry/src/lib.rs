@@ -98,6 +98,14 @@ impl ReputationRegistry {
         storage::get_record(&env, &subject, &badge)
             .map(|record| Attestation::from_record(badge, record, now))
     }
+
+    /// The badge ids `subject` holds, in the order they were first attested.
+    /// Bounded: at most `MAX_BADGES_PER_SUBJECT` entries. Includes expired
+    /// badges; use `get` to check each one.
+    pub fn badges(env: Env, subject: Address) -> Vec<Symbol> {
+        storage::bump_instance(&env);
+        storage::get_badges(&env, &subject)
+    }
 }
 
 /// Add `badge` to a subject's badge index. Returns `true` if it was added and
