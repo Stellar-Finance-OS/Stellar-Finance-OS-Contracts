@@ -347,7 +347,7 @@ These are acceptance criteria for every change, not suggestions:
 
 Full analysis is in [`docs/threat-model.md`](docs/threat-model.md).
 
-1. **Token trust.** Both contracts accept any token contract. Consumers must allow-list token ids (e.g. the USDC SAC).
+1. **Token trust.** `approval-vault` and `invoice-registry` accept any token contract. Consumers must allow-list token ids (e.g. the USDC SAC).
 2. **Invoice-id squatting (mitigated).** Invoices are keyed by `(business, id)`, so registering someone else's `id` creates a separate invoice that a client paying the real business never touches, and cannot block that business's own registration. The remaining nuisance: a squatter can clutter the registry with invoices under their own address. Salting ids in the backend is still good hygiene but is no longer needed for payment safety. Clients and the indexer must always pass and match the `business` they intend to pay.
 3. **Approver key loss.** If enough keys are lost that `threshold` can't be reached, funds are stuck. Keep `threshold` below the approver count.
 4. **TTL archival.** Entries idle for about 30 days may be archived. They can be restored with `stellar contract restore`.
