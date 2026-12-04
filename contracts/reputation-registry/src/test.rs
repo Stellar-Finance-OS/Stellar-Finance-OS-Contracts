@@ -603,6 +603,24 @@ fn revoke_works_on_expired_badge() {
     assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
 }
 
+#[test]
+fn revoked_badge_can_be_reattested() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    s.attest(&subject, &types::BADGE_ON_TIME, 2);
+    assert_eq!(
+        s.registry
+            .get(&subject, &types::BADGE_ON_TIME)
+            .unwrap()
+            .level,
+        2
+    );
+    assert_eq!(s.registry.badges(&subject).len(), 1);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
