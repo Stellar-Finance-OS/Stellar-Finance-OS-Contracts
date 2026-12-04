@@ -661,6 +661,27 @@ fn rotation_replaces_issuer() {
     assert_eq!(s.registry.issuer(), next);
 }
 
+#[test]
+fn accept_issuer_emits_issuer_changed() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    s.try_accept_issuer(&next, &next).unwrap();
+    let expected = crate::events::IssuerChanged {
+        old_issuer: s.issuer.clone(),
+        new_issuer: next.clone(),
+    };
+    assert_eq!(
+        s.env
+            .events()
+            .all()
+            .filter_by_contract(&s.registry_id)
+            .events(),
+        [expected.to_xdr(&s.env, &s.registry_id)]
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
