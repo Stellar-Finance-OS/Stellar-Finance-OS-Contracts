@@ -21,6 +21,31 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 > [!IMPORTANT]
 > **Phase 2, testnet only.** The MVP runs on plain Stellar payments with off-chain approvals in the backend. These contracts layer on top once there are pilot users. They have **not been audited** and must not be deployed to mainnet until they are (see [§5](#5-security)).
 
+## About the project
+
+**Stellar Finance OS** is a treasury and invoicing platform for businesses that hold and move money on the Stellar network. A business uses it to:
+
+- **hold its treasury** in stable assets such as USDC, and pay suppliers, staff and partners from it;
+- **invoice its clients** and know, exactly and automatically, which invoice each incoming payment settles;
+- **build a payment reputation** (for example "pays on time") that other businesses can verify without having to trust the platform.
+
+The platform itself (API, indexer, web app) lives in the two sibling repos below. **This repo holds the Soroban smart contracts** that move the critical guarantees from "the backend promises" to "the chain enforces":
+
+| Without contracts (MVP) | With these contracts |
+|---|---|
+| Payout approvals are checked by the backend. A backend bug or a compromised admin can move funds. | The **vault** only releases funds after M-of-N approvers sign on-chain. The backend can't bypass it. |
+| Incoming payments are matched to invoices by guessing from memo and amount. | Clients pay **through the invoice registry**. Every payment carries an event naming the exact invoice. |
+| Reputation is a claim made by the platform. | Badges are **issuer-signed records on-chain** that anyone can verify and that expire automatically. |
+
+### Design principles
+
+- **Minimal on-chain footprint.** Contracts hold only what is needed to enforce a rule: amounts, addresses, statuses and **hashes**. Invoice contents, client records and approval comments stay in the backend. **No personal data on-chain, ever.**
+- **No admin keys.** The deployer has no rights after deployment. The vault is controlled by its approvers, invoices by the business that registered them, and badges by the issuer.
+- **Events are the integration API.** Every state change emits an event carrying everything the indexer needs, so off-chain mirrors never have to guess.
+- **Safe by construction.** Auth is checked first, state is written before any token transfer, arithmetic is checked, errors are explicit codes, and every failure path has a test (see [§5](#5-security)).
+- **Stable public surface.** Function signatures, event shapes and error codes are public API. Error codes are append-only, and any change to that surface is a major version bump.
+- **Testnet first.** Nothing goes to mainnet before an external audit.
+
 **Part of a three-repo system:**
 
 | Repo | Role |
