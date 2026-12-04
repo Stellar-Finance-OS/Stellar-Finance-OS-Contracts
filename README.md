@@ -545,6 +545,23 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 - **One issue per PR.** New contract code needs a test for every failure path, and `./scripts/check.sh` must pass. Fill in the PR template.
 - Changing an event shape, function signature or error code is a **breaking change** ([Versioning](#versioning)) — call it out in the PR title.
 
+## 12. Repository standards
+
+✅ in place · ⬜ to add.
+
+| Item | Status |
+|---|---|
+| CI: fmt, clippy, tests, Wasm size limit, coverage, `cargo audit` (`ci.yml`) | ✅ |
+| Testnet deploy workflow that opens a PR with deployment records | ✅ |
+| Release workflow publishing Wasm + `SHA256SUMS` | ✅ |
+| Dependabot, issue templates, PR template | ✅ |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, threat model | ✅ |
+| `LICENSE` file (Apache-2.0) | ⬜ README declares it; the file itself is missing |
+| `CODE_OF_CONDUCT.md` | ⬜ |
+| `CODEOWNERS` for `contracts/`, `.github/`, `scripts/deploy.sh` | ⬜ |
+| Merge guard: reject conflict markers | ⬜ |
+| `BACKLOG.md` (open) / `ISSUES.md` (done) | ⬜ |
+
 ## License
 
 Apache-2.0
