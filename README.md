@@ -14,7 +14,7 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 | **`invoice-registry`** | Clients pay invoices **through the contract**, so every payment carries an event that names the exact invoice it settles. | ✅ built, tested |
 | **`reputation-registry`** | A business's **payment reputation badges** (e.g. _On-Time Payer_) are publicly verifiable and can only be written by the registered issuer. No business data on-chain. | ✅ built, tested — [§10](#10-contract-reputation-registry) |
 
-- 🗂️ **Open work:** [`BACKLOG.md`](BACKLOG.md) · **Done work:** [`ISSUES.md`](ISSUES.md) · **Changes:** [`CHANGELOG.md`](CHANGELOG.md)
+- 🗂️ **Open work:** [`BACKLOG.md`](BACKLOG.md) · **Next issues (detailed):** [`PROPOSED_ISSUES.md`](PROPOSED_ISSUES.md) · **Done work:** [`ISSUES.md`](ISSUES.md) · **Changes:** [`CHANGELOG.md`](CHANGELOG.md)
 - 🤝 **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) — start with [First 30 minutes](#first-30-minutes)
 - 🔒 **Security:** [`SECURITY.md`](SECURITY.md) · [threat model](docs/threat-model.md) · 🤖 **AI agents:** [`AGENTS.md`](AGENTS.md)
 
