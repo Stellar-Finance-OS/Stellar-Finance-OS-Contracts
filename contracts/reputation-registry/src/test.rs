@@ -4,9 +4,76 @@
 
 extern crate std;
 
-use soroban_sdk::{BytesN, Env, Symbol};
+use soroban_sdk::{
+    testutils::{Address as _, MockAuth, MockAuthInvoke},
+    Address, BytesN, Env, Symbol, Val,
+};
 
-use crate::types::{self, Attestation, Record, KNOWN_BADGES};
+use crate::{
+    types::{self, Attestation, Record, KNOWN_BADGES},
+    ReputationRegistry, ReputationRegistryClient,
+};
+
+/// Test fixture: a registry whose issuer is `issuer`.
+///
+/// Auth is mocked explicitly per call (AGENTS.md rule 2), never with
+/// `mock_all_auths`.
+#[allow(dead_code)]
+struct Setup<'a> {
+    env: Env,
+    registry_id: Address,
+    registry: ReputationRegistryClient<'a>,
+    issuer: Address,
+}
+
+impl Setup<'_> {
+    fn new() -> Self {
+        let env = Env::default();
+        let issuer = Address::generate(&env);
+        let registry_id = env.register(ReputationRegistry, (issuer.clone(),));
+        let registry = ReputationRegistryClient::new(&env, &registry_id);
+        Setup {
+            env,
+            registry_id,
+            registry,
+            issuer,
+        }
+    }
+}
+
+/// Mock exactly one authorisation: `signer` authorises `contract.fn_name(args)`.
+#[allow(dead_code)]
+fn auth(
+    env: &Env,
+    signer: &Address,
+    contract: &Address,
+    fn_name: &str,
+    args: soroban_sdk::Vec<Val>,
+) {
+    env.mock_auths(&[MockAuth {
+        address: signer,
+        invoke: &MockAuthInvoke {
+            contract,
+            fn_name,
+            args,
+            sub_invokes: &[],
+        },
+    }]);
+}
+
+// ---------------------------------------------------------------- constructor
+
+#[test]
+fn constructor_sets_issuer() {
+    let s = Setup::new();
+    assert_eq!(s.registry.issuer(), s.issuer);
+}
+
+#[test]
+fn constructor_requires_no_auth() {
+    let s = Setup::new();
+    assert!(s.env.auths().is_empty());
+}
 
 // ---------------------------------------------------------------- types
 
