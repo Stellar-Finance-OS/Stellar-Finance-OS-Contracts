@@ -451,7 +451,7 @@ Deliver: contract code + tests for every failure path. List any deviations from 
 | 9 | Audit prep | ✅ [Threat model](docs/threat-model.md) · [coverage report](docs/coverage.md) (100% of contract logic) · 155 tests incl. property tests |
 | 10 | `reputation-registry`: constructor, attest / revoke / get + events | ✅ Done |
 | 11 | `reputation-registry`: issuer rotation, TTL, failure-path + property tests | ✅ Done |
-| 12 | Deploy workflow + bindings include `reputation-registry` | ⬜ Planned |
+| 12 | Deploy workflow + bindings include `reputation-registry` | ✅ Done (not yet run; see milestone 6) |
 | — | External audit | ⬜ Required before mainnet |
 
 ### Pinned versions
