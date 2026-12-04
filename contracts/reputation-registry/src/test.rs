@@ -415,6 +415,22 @@ fn reattesting_does_not_duplicate_badge_id() {
     );
 }
 
+#[test]
+fn rejected_attest_does_not_touch_badge_index() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let _ = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 0, START + YEAR);
+    let _ = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 1, START);
+    let _ = s.try_attest(
+        &s.issuer,
+        &subject,
+        &Symbol::new(&s.env, "vip"),
+        1,
+        START + YEAR,
+    );
+    assert!(s.registry.badges(&subject).is_empty());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
