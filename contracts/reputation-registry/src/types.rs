@@ -3,7 +3,24 @@
 //! No business data goes on-chain: only the badge id, its level, timestamps
 //! and a hash of the evidence the backend keeps privately.
 
-use soroban_sdk::contracterror;
+use soroban_sdk::{contracterror, symbol_short, Symbol};
+
+/// Pays invoices from other businesses on time.
+pub const BADGE_ON_TIME: Symbol = symbol_short!("on_time");
+/// Verified payee: paid by many distinct payers.
+pub const BADGE_PAYEE: Symbol = symbol_short!("payee");
+/// Clean Books: consecutive months reconciled.
+pub const BADGE_BOOKS: Symbol = symbol_short!("books");
+/// Volume tier (a tier only, never an amount).
+pub const BADGE_VOLUME: Symbol = symbol_short!("volume");
+
+/// Every badge id `attest` accepts (README §10).
+pub const KNOWN_BADGES: [Symbol; 4] = [BADGE_ON_TIME, BADGE_PAYEE, BADGE_BOOKS, BADGE_VOLUME];
+
+/// `true` if `badge` is one of [`KNOWN_BADGES`].
+pub fn is_known_badge(badge: &Symbol) -> bool {
+    KNOWN_BADGES.iter().any(|known| known == badge)
+}
 
 /// Error codes are part of the public interface: never renumber, only append.
 #[contracterror]
