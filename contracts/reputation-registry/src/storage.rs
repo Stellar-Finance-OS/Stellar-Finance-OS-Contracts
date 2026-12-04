@@ -67,6 +67,12 @@ pub fn get_record(env: &Env, subject: &Address, badge: &Symbol) -> Option<Record
     record
 }
 
+pub fn has_record(env: &Env, subject: &Address, badge: &Symbol) -> bool {
+    env.storage()
+        .persistent()
+        .has(&DataKey::Attestation(subject.clone(), badge.clone()))
+}
+
 pub fn set_record(env: &Env, subject: &Address, badge: &Symbol, record: &Record) {
     let key = DataKey::Attestation(subject.clone(), badge.clone());
     env.storage().persistent().set(&key, record);

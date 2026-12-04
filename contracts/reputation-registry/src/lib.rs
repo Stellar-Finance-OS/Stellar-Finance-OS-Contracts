@@ -128,7 +128,9 @@ impl ReputationRegistry {
     pub fn revoke(env: Env, subject: Address, badge: Symbol) -> Result<(), Error> {
         storage::get_issuer(&env).require_auth();
         storage::bump_instance(&env);
-        if storage::get_record(&env, &subject, &badge).is_none() {
+        // Existence check only: no point bumping the TTL of an entry that
+        // is about to be deleted.
+        if !storage::has_record(&env, &subject, &badge) {
             return Err(Error::BadgeNotFound);
         }
         storage::remove_record(&env, &subject, &badge);
