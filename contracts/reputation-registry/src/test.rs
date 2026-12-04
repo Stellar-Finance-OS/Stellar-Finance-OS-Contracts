@@ -402,6 +402,19 @@ fn badges_lists_ids_in_attestation_order() {
     );
 }
 
+#[test]
+fn reattesting_does_not_duplicate_badge_id() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_BOOKS, 1);
+    s.attest(&subject, &types::BADGE_BOOKS, 2);
+    s.attest(&subject, &types::BADGE_BOOKS, 3);
+    assert_eq!(
+        s.registry.badges(&subject),
+        soroban_sdk::vec![&s.env, types::BADGE_BOOKS]
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
