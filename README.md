@@ -528,6 +528,30 @@ Everything in [§5](#5-security) applies, plus: a test for every failure path ab
 
 **Known limitation:** the registry proves *who* issued a badge, not that the issuer's rules were fair. That trust lives in the published badge rules and the issuer multisig.
 
+### Rules worth knowing
+
+- **Expired means `now >= expires_at`**, the same rule as vault proposals. An expired badge is still returned by `get` (with `expired: true`) and listed by `badges`, so "lapsed" and "never held" stay distinguishable. Re-attesting renews it.
+- **Re-attesting replaces.** A subject holds at most one attestation per badge id; `attest` overwrites `level`, `issued_at`, `expires_at` and `evidence_hash`.
+- **`revoke` deletes.** Afterwards `get` returns `None` and `badges` no longer lists the id.
+- **A pending rotation changes nothing.** The current issuer keeps full rights until the proposed issuer calls `accept_issuer`. Proposing again replaces the earlier proposal.
+- **The issuer must be an account, not an `approval-vault`.** The vault can only move tokens, so it can't call `attest`. Use a Stellar multisig account.
+
+### Example (Stellar CLI)
+
+```bash
+REPUTATION=$(jq -r .reputationRegistry deployments/testnet.json)
+EVIDENCE=$(sha256sum on-time-report.json | cut -d' ' -f1)
+
+# The issuer attests acme's On-Time Payer badge at level 2, valid for a year
+stellar contract invoke --id $REPUTATION --source-account issuer --network testnet -- \
+  attest --subject <G...acme> --badge on_time --level 2 \
+  --expires_at $(( $(date +%s) + 365 * 86400 )) --evidence_hash $EVIDENCE
+
+# Anyone can verify it
+stellar contract invoke --id $REPUTATION --source-account anyone --network testnet --send=no -- \
+  get --subject <G...acme> --badge on_time
+```
+
 ---
 
 ## 11. Contributing
