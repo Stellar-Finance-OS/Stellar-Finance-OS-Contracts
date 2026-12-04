@@ -74,6 +74,7 @@ upload() { stellar contract upload --wasm "$1" "${NET_ARGS[@]}" | tail -n1; }
 echo "Uploading Wasm…"
 VAULT_HASH=$(upload "$WASM_DIR/approval_vault.wasm")
 REGISTRY_HASH=$(upload "$WASM_DIR/invoice_registry.wasm")
+REPUTATION_HASH=$(upload "$WASM_DIR/reputation_registry.wasm")
 
 echo "Deploying approval-vault…"
 # --alias lets you run e.g. `stellar contract invoke --id approval-vault ...`
@@ -83,6 +84,10 @@ VAULT_ID=$(stellar contract deploy --wasm-hash "$VAULT_HASH" "${NET_ARGS[@]}" --
 
 echo "Deploying invoice-registry…"
 REGISTRY_ID=$(stellar contract deploy --wasm-hash "$REGISTRY_HASH" "${NET_ARGS[@]}" --alias invoice-registry | tail -n1)
+
+echo "Deploying reputation-registry…"
+REPUTATION_ID=$(stellar contract deploy --wasm-hash "$REPUTATION_HASH" "${NET_ARGS[@]}" --alias reputation-registry \
+  -- --issuer "$REPUTATION_ISSUER" | tail -n1)
 
 OUT="deployments/$NETWORK.json"
 jq -n \
