@@ -193,6 +193,15 @@ fn attest_rejects_level_zero() {
     assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
 }
 
+#[test]
+fn attest_rejects_level_four() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let res = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 4, START + YEAR);
+    assert_eq!(res, Err(Some(Error::InvalidLevel)));
+    assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
