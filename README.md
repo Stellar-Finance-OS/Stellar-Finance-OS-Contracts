@@ -654,6 +654,20 @@ Stores **payment reputation badges** for businesses so anyone can verify them on
 | `books` | Clean Books: consecutive months reconciled | 1–3 |
 | `volume` | Volume tier (tier only, never an amount) | 1–3 |
 
+### Badge lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active: attest (issuer)
+    Active --> Active: attest again (replaces level, dates, evidence)
+    Active --> Expired: time passes (now >= expires_at)
+    Expired --> Active: attest again (renews)
+    Active --> [*]: revoke (issuer)
+    Expired --> [*]: revoke (issuer)
+```
+
+`get` returns an expired badge with `expired: true`, so "lapsed" and "never held" stay distinguishable. After `revoke`, `get` returns nothing.
+
 ### Design rules
 
 - **Records, not tokens.** There is no `transfer`: a badge belongs to its `subject` address and can't be sold or moved.
