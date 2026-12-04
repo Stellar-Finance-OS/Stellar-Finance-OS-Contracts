@@ -21,7 +21,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 status=0
-for key in approvalVault invoiceRegistry; do
+for key in approvalVault invoiceRegistry reputationRegistry; do
   id=$(jq -r ".$key" "$FILE")
   recorded=$(jq -r ".wasmHash.$key" "$FILE")
   if [[ "$id" == "null" ]]; then
@@ -43,6 +43,7 @@ for key in approvalVault invoiceRegistry; do
   case $key in
     approvalVault) local_wasm=target/wasm32v1-none/release/approval_vault.wasm ;;
     invoiceRegistry) local_wasm=target/wasm32v1-none/release/invoice_registry.wasm ;;
+    reputationRegistry) local_wasm=target/wasm32v1-none/release/reputation_registry.wasm ;;
   esac
   if [[ -f "$local_wasm" ]]; then
     local_hash=$(sha256sum "$local_wasm" | cut -d' ' -f1)
