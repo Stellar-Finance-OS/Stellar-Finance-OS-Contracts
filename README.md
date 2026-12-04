@@ -12,7 +12,7 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 |---|---|---|
 | **`approval-vault`** | Treasury funds leave only after **M-of-N approvers** sign off, enforced on-chain rather than by the backend. | ✅ built, tested |
 | **`invoice-registry`** | Clients pay invoices **through the contract**, so every payment carries an event that names the exact invoice it settles. | ✅ built, tested |
-| **`reputation-registry`** | A business's **payment reputation badges** (e.g. _On-Time Payer_) are publicly verifiable and can only be written by the registered issuer. No business data on-chain. | ⬜ planned — [§10](#10-contract-planned-reputation-registry) |
+| **`reputation-registry`** | A business's **payment reputation badges** (e.g. _On-Time Payer_) are publicly verifiable and can only be written by the registered issuer. No business data on-chain. | ✅ built, tested — [§10](#10-contract-reputation-registry) |
 
 - 🗂️ **Open work:** [`BACKLOG.md`](BACKLOG.md) · **Done work:** [`ISSUES.md`](ISSUES.md) · **Changes:** [`CHANGELOG.md`](CHANGELOG.md)
 - 🤝 **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) — start with [First 30 minutes](#first-30-minutes)
@@ -40,7 +40,7 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 7. [Using this repo from the backend and web](#7-using-this-repo-from-the-backend-and-web)
 8. [Development](#8-development)
 9. [Project status](#9-project-status)
-10. [Contract (planned): `reputation-registry`](#10-contract-planned-reputation-registry)
+10. [Contract: `reputation-registry`](#10-contract-reputation-registry)
 11. [Contributing](#11-contributing)
 12. [Repository standards](#12-repository-standards)
 13. [License](#license)
@@ -466,7 +466,7 @@ Stellar protocol releases move quickly. When upgrading, follow the current [Stel
 
 ---
 
-## 10. Contract (planned): `reputation-registry`
+## 10. Contract: `reputation-registry`
 
 > [!NOTE]
 > **Design proposal — not implemented.** This section is the spec contributors build against. Function names, events and errors may change during review; once merged, the [versioning rules](#versioning) apply.
