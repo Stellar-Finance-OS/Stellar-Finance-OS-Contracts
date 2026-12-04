@@ -9,6 +9,7 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 
 | Item | Closed by |
 |---|---|
+| `BACKLOG.md` (open) / `ISSUES.md` (done) | `feat/readme-restructure` |
 | Merge guard rejecting conflict markers (`scripts/check-conflict-markers.sh`, run by `check.sh`) | `feat/readme-restructure` |
 | `CODEOWNERS` for `contracts/`, `packages/common/`, `.github/`, `scripts/deploy.sh` | `feat/readme-restructure` |
 | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) | `feat/readme-restructure` |
