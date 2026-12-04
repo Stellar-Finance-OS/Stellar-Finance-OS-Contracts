@@ -14,7 +14,7 @@ mod test;
 
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol, Vec};
 
-use crate::events::Attested;
+use crate::events::{Attested, Revoked};
 use crate::types::{Attestation, Error, Record};
 
 #[contract]
@@ -86,6 +86,26 @@ impl ReputationRegistry {
             evidence_hash,
         }
         .publish(&env);
+        Ok(())
+    }
+
+    /// Remove `subject`'s `badge`, e.g. when its evidence is later found
+    /// invalid. Only the issuer can call this. Afterwards `get` returns `None`
+    /// and `badges` no longer lists it.
+    pub fn revoke(env: Env, subject: Address, badge: Symbol) -> Result<(), Error> {
+        storage::get_issuer(&env).require_auth();
+        storage::bump_instance(&env);
+        if storage::get_record(&env, &subject, &badge).is_none() {
+            return Err(Error::BadgeNotFound);
+        }
+        storage::remove_record(&env, &subject, &badge);
+        let mut badges = storage::get_badges(&env, &subject);
+        if let Some(i) = badges.first_index_of(&badge) {
+            badges.remove(i);
+        }
+        storage::set_or_clear_badges(&env, &subject, &badges);
+
+        Revoked { subject, badge }.publish(&env);
         Ok(())
     }
 

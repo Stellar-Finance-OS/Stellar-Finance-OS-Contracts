@@ -56,6 +56,12 @@ pub fn set_record(env: &Env, subject: &Address, badge: &Symbol, record: &Record)
     ttl::extend_persistent(env, &key);
 }
 
+pub fn remove_record(env: &Env, subject: &Address, badge: &Symbol) {
+    env.storage()
+        .persistent()
+        .remove(&DataKey::Attestation(subject.clone(), badge.clone()));
+}
+
 pub fn get_badges(env: &Env, subject: &Address) -> Vec<Symbol> {
     let key = DataKey::Badges(subject.clone());
     match env.storage().persistent().get(&key) {
@@ -71,4 +77,15 @@ pub fn set_badges(env: &Env, subject: &Address, badges: &Vec<Symbol>) {
     let key = DataKey::Badges(subject.clone());
     env.storage().persistent().set(&key, badges);
     ttl::extend_persistent(env, &key);
+}
+
+/// Store the index, or delete it once the subject holds no badges.
+pub fn set_or_clear_badges(env: &Env, subject: &Address, badges: &Vec<Symbol>) {
+    if badges.is_empty() {
+        env.storage()
+            .persistent()
+            .remove(&DataKey::Badges(subject.clone()));
+    } else {
+        set_badges(env, subject, badges);
+    }
 }
