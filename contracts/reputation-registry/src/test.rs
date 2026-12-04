@@ -551,6 +551,16 @@ fn revoke_twice_fails() {
     );
 }
 
+#[test]
+fn revoke_unknown_badge_id_is_not_found() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    assert_eq!(
+        s.try_revoke(&s.issuer, &subject, &Symbol::new(&s.env, "vip")),
+        Err(Some(Error::BadgeNotFound))
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
