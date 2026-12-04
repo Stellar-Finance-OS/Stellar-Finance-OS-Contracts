@@ -9,7 +9,7 @@ if [[ "${SKIP_BUILD:-}" != "1" ]]; then
   ./scripts/build.sh
 fi
 
-for c in approval-vault invoice-registry; do
+for c in approval-vault invoice-registry reputation-registry; do
   wasm="target/wasm32v1-none/release/${c//-/_}.wasm"
   echo "Generating bindings for $c…"
   stellar contract bindings typescript \
