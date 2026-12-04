@@ -2,7 +2,7 @@
 //! can verify on-chain. Records, not tokens: a badge belongs to its subject
 //! and can't be transferred.
 //!
-//! Spec: README §10. Work items: RR-1 … RR-15 in BACKLOG.md.
+//! Spec: README §10. History of the work items (RR-1 … RR-15): ISSUES.md.
 #![no_std]
 
 pub mod events;
