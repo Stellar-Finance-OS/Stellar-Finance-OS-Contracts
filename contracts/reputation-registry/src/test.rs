@@ -758,6 +758,22 @@ fn badge_index_ttl_is_extended_on_write_and_read() {
     assert_eq!(index_ttl(&s, &subject), start);
 }
 
+#[test]
+fn revoking_last_badge_deletes_index_entry() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    let has_index = s.env.as_contract(&s.registry_id, || {
+        s.env
+            .storage()
+            .persistent()
+            .has(&crate::storage::DataKey::Badges(subject.clone()))
+    });
+    assert!(!has_index, "no empty index left behind");
+}
+
 // ---------------------------------------------------------------- types
 
 #[test]
