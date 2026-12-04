@@ -128,8 +128,10 @@ remember, and the public can't check it by looking at the chain.
   new error `TokenNotAllowed` (12) when the list is non-empty and `token` isn't
   in it.
 - **approval-vault:** add `allowed_tokens` to `Policy`, so the list is changed
-  through the existing M-of-N policy flow. `deposit` and `propose` fail with
-  `TokenNotAllowed` (17, or the next free code) for other tokens.
+  through the existing M-of-N policy flow. `deposit`, `propose` and
+  `execute` fail with `TokenNotAllowed` (17, or the next free code) for other
+  tokens. `execute` re-checks, so removing a token from the list also blocks
+  payouts already proposed in it.
 - New views: `allowed_tokens()` on both contracts.
 - `deploy.sh` and the deploy workflow take the allow-list, e.g. the testnet
   USDC SAC id from `stellar contract id asset --asset USDC:<issuer>`.
@@ -137,7 +139,7 @@ remember, and the public can't check it by looking at the chain.
 ### Tasks
 
 - [ ] Registry constructor, storage key, view, and the check in `register`
-- [ ] Vault `Policy.allowed_tokens`, validation (bound, no duplicates), checks in `deposit` / `propose`
+- [ ] Vault `Policy.allowed_tokens`, validation (bound, no duplicates), checks in `deposit` / `propose` / `execute`
 - [ ] Append the error codes; update README §3 / §4 error tables
 - [ ] Tests: allowed token works; disallowed token rejected in `register`, `deposit`, `propose`; empty list allows any token; duplicate or oversized list rejected at construction / policy proposal; policy update can add and remove tokens; a proposal for a token later removed from the list can't `execute`
 - [ ] Constructor-error tests use `#[should_panic(expected = "Error(Contract, #N)")]`
