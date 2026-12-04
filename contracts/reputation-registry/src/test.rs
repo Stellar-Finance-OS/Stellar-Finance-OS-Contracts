@@ -876,6 +876,21 @@ fn revoke_requires_exactly_the_issuer_auth() {
     );
 }
 
+#[test]
+fn propose_issuer_requires_exactly_the_issuer_auth() {
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    let args = (next.clone(),).into_val(&s.env);
+    assert_eq!(
+        s.env.auths(),
+        std::vec![(
+            s.issuer.clone(),
+            contract_call(&s.env, &s.registry_id, "propose_issuer", args)
+        )]
+    );
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
