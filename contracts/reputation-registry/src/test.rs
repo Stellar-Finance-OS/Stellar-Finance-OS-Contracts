@@ -758,6 +758,18 @@ fn second_proposal_replaces_first() {
     assert_eq!(s.registry.issuer(), intended);
 }
 
+#[test]
+fn accept_issuer_twice_fails() {
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    s.try_accept_issuer(&next, &next).unwrap();
+    assert_eq!(
+        s.try_accept_issuer(&next, &next),
+        Err(Some(Error::NoPendingIssuer))
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
