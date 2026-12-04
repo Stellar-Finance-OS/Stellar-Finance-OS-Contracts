@@ -153,6 +153,53 @@ proptest! {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { cases: 48, ..ProptestConfig::default() })]
+
+    /// After any history, the contract agrees with a simple model:
+    /// `get` returns exactly the latest attestation per badge (expired iff
+    /// `now >= expires_at`), and `badges` lists exactly the badges held,
+    /// without duplicates and within `MAX_BADGES_PER_SUBJECT`.
+    #[test]
+    fn state_matches_model(ops in prop::collection::vec(op(), 1..24)) {
+        let w = world();
+        // model[i] = Some((level, expires_at)) while badge i is held.
+        let mut model: std::vec::Vec<Option<(u32, u64)>> = std::vec![None; KNOWN_BADGES.len()];
+        for op in ops {
+            match op {
+                Op::Attest { badge, level, valid_for } => {
+                    let expires_at = w.now() + valid_for;
+                    prop_assert!(w.attest(&KNOWN_BADGES[badge], level, expires_at));
+                    model[badge] = Some((level, expires_at));
+                }
+                Op::Revoke { badge } => {
+                    prop_assert_eq!(w.revoke(&KNOWN_BADGES[badge]), model[badge].is_some());
+                    model[badge] = None;
+                }
+                Op::Advance { secs } => w.advance(secs),
+            }
+            let held = w.registry.badges(&w.subject);
+            prop_assert!(held.len() <= crate::types::MAX_BADGES_PER_SUBJECT);
+            for (i, badge) in KNOWN_BADGES.iter().enumerate() {
+                let got = w.registry.get(&w.subject, badge);
+                match model[i] {
+                    None => {
+                        prop_assert_eq!(got, None);
+                        prop_assert!(!held.contains(badge));
+                    }
+                    Some((level, expires_at)) => {
+                        let got = got.unwrap();
+                        prop_assert_eq!(got.level, level);
+                        prop_assert_eq!(got.expires_at, expires_at);
+                        prop_assert_eq!(got.expired, w.now() >= expires_at);
+                        prop_assert_eq!(held.iter().filter(|b| b == badge).count(), 1);
+                    }
+                }
+            }
+        }
+    }
+}
+
+proptest! {
     #![proptest_config(ProptestConfig { cases: 64, ..ProptestConfig::default() })]
 
     /// `attest` accepts a level iff it is within 1..=3.
