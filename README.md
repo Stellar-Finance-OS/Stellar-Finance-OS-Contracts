@@ -95,6 +95,26 @@ sequenceDiagram
 
 Only hashes and the payable amount go on-chain. **Never put customer names, descriptions or other personal data on-chain.**
 
+### Proving reputation (`reputation-registry`)
+
+The backend's badge engine decides from verified payment history whether a business earned a badge. The issuer multisig then records it on-chain, and anyone can verify it without trusting the backend.
+
+```mermaid
+sequenceDiagram
+    participant BE as Badge engine (backend)
+    participant I as Issuer (multisig)
+    participant RR as reputation-registry
+    participant V as Anyone (e.g. trust profile)
+
+    BE->>I: on_time earned, level 2, evidence hash
+    I->>RR: attest(subject, on_time, 2, expires_at, evidence_hash)
+    RR-->>BE: event attested {badge, level, issued_at, expires_at, evidence_hash}
+    V->>RR: get(subject, on_time)
+    RR-->>V: Attestation {level 2, expired: false}
+```
+
+Only the badge id, level, dates and a hash of the evidence go on-chain. No amounts, counterparties or invoice details.
+
 ---
 
 ## 2. Getting started
