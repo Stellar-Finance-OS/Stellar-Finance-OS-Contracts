@@ -1012,6 +1012,39 @@ fn revoking_last_badge_deletes_index_entry() {
     assert!(!has_index, "no empty index left behind");
 }
 
+#[test]
+fn every_entrypoint_extends_instance_ttl() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let next = Address::generate(&s.env);
+    let step = 2 * finance_os_common::ttl::DAY_IN_LEDGERS;
+    let threshold = finance_os_common::ttl::INSTANCE_LIFETIME_THRESHOLD;
+    let age = |s: &Setup| {
+        s.env.ledger().with_mut(|l| l.sequence_number += step);
+        assert!(instance_ttl(s) < threshold);
+    };
+
+    age(&s);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    assert!(instance_ttl(&s) >= threshold, "attest");
+    age(&s);
+    s.registry.get(&subject, &types::BADGE_ON_TIME);
+    assert!(instance_ttl(&s) >= threshold, "get");
+    age(&s);
+    s.registry.badges(&subject);
+    assert!(instance_ttl(&s) >= threshold, "badges");
+    age(&s);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    assert!(instance_ttl(&s) >= threshold, "revoke");
+    age(&s);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    assert!(instance_ttl(&s) >= threshold, "propose_issuer");
+    age(&s);
+    s.try_accept_issuer(&next, &next).unwrap();
+    assert!(instance_ttl(&s) >= threshold, "accept_issuer");
+}
+
 // ---------------------------------------------------------------- types
 
 #[test]
