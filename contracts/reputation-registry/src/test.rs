@@ -390,6 +390,18 @@ fn badges_empty_for_new_subject() {
     assert!(s.registry.badges(&subject).is_empty());
 }
 
+#[test]
+fn badges_lists_ids_in_attestation_order() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_VOLUME, 1);
+    s.attest(&subject, &types::BADGE_ON_TIME, 2);
+    assert_eq!(
+        s.registry.badges(&subject),
+        soroban_sdk::vec![&s.env, types::BADGE_VOLUME, types::BADGE_ON_TIME]
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
