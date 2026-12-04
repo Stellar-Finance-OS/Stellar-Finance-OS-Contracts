@@ -26,7 +26,11 @@ so the bar for changes is deliberately high.
    ```
 
 5. Update the README tables, `docs/threat-model.md` and `docs/coverage.md` if behaviour changed.
-6. Open a PR and fill in the template.
+6. Open a PR (one issue per PR) and fill in the template. Move the finished
+   item from `BACKLOG.md` to `ISSUES.md` in the same PR.
+
+Everyone taking part is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Breaking changes
 
