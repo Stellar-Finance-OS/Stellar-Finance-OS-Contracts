@@ -14,9 +14,11 @@ The backend reads these via `CONTRACT_DEPLOYMENTS_PATH`.
   "deployedAt": "2026-11-03T12:00:00Z",
   "approvalVault": "C...",           // contract id
   "invoiceRegistry": "C...",         // contract id
+  "reputationRegistry": "C...",      // contract id
   "wasmHash": {
     "approvalVault": "<64 hex>",     // uploaded Wasm hash
-    "invoiceRegistry": "<64 hex>"
+    "invoiceRegistry": "<64 hex>",
+    "reputationRegistry": "<64 hex>"
   }
 }
 ```
