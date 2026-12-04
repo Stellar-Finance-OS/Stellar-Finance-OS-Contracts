@@ -463,6 +463,22 @@ Deliver: contract code + tests for every failure path. List any deviations from 
 
 Stellar protocol releases move quickly. When upgrading, follow the current [Stellar developer docs](https://developers.stellar.org) over anything pinned here.
 
+---
+
+## 10. Contract (planned): `reputation-registry`
+
+> [!NOTE]
+> **Design proposal — not implemented.** This section is the spec contributors build against. Function names, events and errors may change during review; once merged, the [versioning rules](#versioning) apply.
+
+Stores **payment reputation badges** for businesses so anyone can verify them on-chain. The backend's badge engine decides *whether* a business earned a badge from its verified payment history (rules in the [backend README §17](https://github.com/Stellar-Finance-OS/finance-os-api#17-trust-ladder--onboarding--payment-reputation)); this contract records the result.
+
+| Badge id (`Symbol`) | Meaning | Levels |
+|---|---|---|
+| `on_time` | Pays invoices from other businesses on time | 1–3 |
+| `payee` | Verified payee: paid by many distinct payers | 1–3 |
+| `books` | Clean Books: consecutive months reconciled | 1–3 |
+| `volume` | Volume tier (tier only, never an amount) | 1–3 |
+
 ## License
 
 Apache-2.0
