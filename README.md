@@ -235,6 +235,37 @@ The link between the two worlds is always a **hash**:
 | **Subject** (badge holder) | Hold and show its badges | Write, extend or move its own badges |
 | **Deployer** | Deploy the contracts | Anything after deployment (there is no admin) |
 
+### Under the hood
+
+**What every state-changing call does, in this order:**
+
+1. `require_auth()` on the address that must sign (approver, business, payer or issuer).
+2. Extend the contract instance's TTL.
+3. Validate inputs: positive amounts, known badge ids, levels, expiry in the future, the caller's role.
+4. Read and write state, with checked arithmetic. **State is written before any token transfer**, so a re-entrant or failing token can't leave the contract half-updated. A failed transfer reverts the whole transaction.
+5. Call the token contract's `transfer`, if money moves.
+6. Emit the event last, so an event always describes a change that actually happened.
+
+**Storage layout:**
+
+| Contract | Instance storage (lives with the contract) | Persistent storage (one entry per record) |
+|---|---|---|
+| `approval-vault` | `Policy`, `NextProposalId` | `Proposal(id)`, `PolicyProposal(id)` (one shared id sequence) |
+| `invoice-registry` | (none) | `Invoice(business, id)` |
+| `reputation-registry` | `Issuer`, `PendingIssuer` | `Attestation(subject, badge)`, `Badges(subject)` (at most 16 ids) |
+
+**TTL (archival):** Soroban archives entries whose time-to-live runs out. Every entrypoint extends the instance, and every read or write of a record extends that record, to about 30 days (`packages/common/src/ttl.rs`). Anything in active use never gets archived. Records untouched for about 30 days may be archived; they're not lost and can be restored with `stellar contract restore`.
+
+**Bounded by design:** at most 20 approvers, at most 16 badge ids per subject, and approval lists pruned of removed approvers. Every loop in the contracts has a fixed upper bound, so no call can grow beyond the network's resource limits as data accumulates.
+
+**Lifecycles at a glance:**
+
+| Record | States | Terminal |
+|---|---|---|
+| Payout / policy proposal | Pending → Executed, or Pending → Cancelled. "Expired" is `now >= expires_at` (can only be cancelled) | Executed, Cancelled |
+| Invoice | Open → Paid (fully paid), Open → Void (nothing paid), Open → Closed (partially paid) | Paid, Void, Closed |
+| Badge | Absent → Active (`attest`) → Expired (time passes) → Active again (re-attest); any → Absent (`revoke`) | (none; badges can be re-attested) |
+
 ---
 
 ## 2. Getting started
