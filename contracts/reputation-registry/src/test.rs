@@ -346,6 +346,29 @@ fn subjects_are_independent() {
     assert_eq!(s.registry.get(&b, &types::BADGE_ON_TIME).unwrap().level, 1);
 }
 
+#[test]
+fn badge_ids_are_independent() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 3);
+    s.attest(&subject, &types::BADGE_VOLUME, 1);
+    assert_eq!(
+        s.registry
+            .get(&subject, &types::BADGE_ON_TIME)
+            .unwrap()
+            .level,
+        3
+    );
+    assert_eq!(
+        s.registry
+            .get(&subject, &types::BADGE_VOLUME)
+            .unwrap()
+            .level,
+        1
+    );
+    assert_eq!(s.registry.get(&subject, &types::BADGE_PAYEE), None);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
