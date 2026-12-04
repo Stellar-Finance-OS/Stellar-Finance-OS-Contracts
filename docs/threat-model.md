@@ -1,6 +1,6 @@
 # Threat model — finance-os-contracts v0.1
 
-Scope: `contracts/approval-vault`, `contracts/invoice-registry`, `packages/common`.
+Scope: `contracts/approval-vault`, `contracts/invoice-registry`, `contracts/reputation-registry`, `packages/common`.
 Status: **pre-audit, testnet only.** Not upgradeable (no `update_current_contract_wasm` path).
 
 ## Assets
@@ -11,6 +11,8 @@ Status: **pre-audit, testnet only.** Not upgradeable (no `update_current_contrac
 | Approver policy | vault instance storage | Captured by a minority, or bricked (no reachable threshold) |
 | Invoice payment state | registry persistent storage | Payment attributed to the wrong invoice; invoice marked Paid without funds moving |
 | Business data | off-chain only | Leaked on-chain |
+| Reputation badges | reputation registry persistent storage | Forged, inflated or kept current after revocation |
+| Issuer role | reputation registry instance storage | Captured, or lost so no one can attest or revoke |
 
 ## Actors
 
@@ -19,6 +21,8 @@ Status: **pre-audit, testnet only.** Not upgradeable (no `update_current_contrac
 - **Payer**: any account paying an invoice.
 - **Anyone**: can call `execute`, `update_policy` and the views.
 - **Token contract**: the address supplied as `token`. Trusted only as much as the party who chose it.
+- **Issuer**: the single address in the reputation registry that can `attest`, `revoke` and start an issuer rotation. Should be a multisig account.
+- **Subject**: an address holding badges. Has no write access to its own badges.
 - **Deployer**: has no privileges after deployment (no admin key).
 
 ## Threats and mitigations
