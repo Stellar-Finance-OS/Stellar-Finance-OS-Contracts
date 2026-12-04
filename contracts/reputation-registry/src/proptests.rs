@@ -52,6 +52,10 @@ fn world<'a>() -> World<'a> {
 }
 
 impl World<'_> {
+    fn now(&self) -> u64 {
+        self.env.ledger().timestamp()
+    }
+
     /// Issuer attests; returns whether the contract accepted it.
     fn attest(&self, badge: &Symbol, level: u32, expires_at: u64) -> bool {
         let evidence = BytesN::from_array(&self.env, &[9; 32]);
@@ -81,5 +85,20 @@ proptest! {
         let w = world();
         let ok = w.attest(&KNOWN_BADGES[0], level, START + 1);
         prop_assert_eq!(ok, (1..=3).contains(&level));
+    }
+
+    /// `attest` accepts an expiry iff it is strictly after the ledger time,
+    /// and a freshly attested badge is never reported as expired.
+    #[test]
+    fn expiry_validation_matches_spec(now in 0u64..u64::MAX / 2, offset in -1_000i64..1_000) {
+        let w = world();
+        w.env.ledger().with_mut(|l| l.timestamp = now);
+        let expires_at = now.saturating_add_signed(offset);
+        let badge = &KNOWN_BADGES[1];
+        let ok = w.attest(badge, 2, expires_at);
+        prop_assert_eq!(ok, expires_at > w.now());
+        if ok {
+            prop_assert!(!w.registry.get(&w.subject, badge).unwrap().expired);
+        }
     }
 }
