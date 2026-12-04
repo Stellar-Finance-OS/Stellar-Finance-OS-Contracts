@@ -74,6 +74,82 @@ impl World<'_> {
             Ok(Ok(()))
         )
     }
+
+    /// Issuer revokes; returns whether the contract accepted it.
+    fn revoke(&self, badge: &Symbol) -> bool {
+        let args = (self.subject.clone(), badge.clone()).into_val(&self.env);
+        mock(&self.env, &self.issuer, &self.registry_id, "revoke", args);
+        matches!(self.registry.try_revoke(&self.subject, badge), Ok(Ok(())))
+    }
+
+    fn advance(&self, secs: u64) {
+        self.env.ledger().with_mut(|l| l.timestamp += secs);
+    }
+}
+
+/// One issuer action in a random history.
+#[derive(Clone, Debug)]
+enum Op {
+    Attest {
+        badge: usize,
+        level: u32,
+        valid_for: u64,
+    },
+    Revoke {
+        badge: usize,
+    },
+    Advance {
+        secs: u64,
+    },
+}
+
+fn op() -> impl Strategy<Value = Op> {
+    prop_oneof![
+        (0..KNOWN_BADGES.len(), 1u32..=3, 1u64..10_000).prop_map(|(badge, level, valid_for)| {
+            Op::Attest {
+                badge,
+                level,
+                valid_for,
+            }
+        }),
+        (0..KNOWN_BADGES.len()).prop_map(|badge| Op::Revoke { badge }),
+        (0u64..20_000).prop_map(|secs| Op::Advance { secs }),
+    ]
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig { cases: 48, ..ProptestConfig::default() })]
+
+    /// README §10: `get` never returns an unexpired badge after `revoke`.
+    /// Once a badge is revoked it stays absent, whatever time passes, until
+    /// the issuer attests it again.
+    #[test]
+    fn get_never_returns_a_badge_after_revoke(ops in prop::collection::vec(op(), 1..24)) {
+        let w = world();
+        // revoked[i]: badge i was revoked and not re-attested since.
+        let mut revoked = std::vec![false; KNOWN_BADGES.len()];
+        for op in ops {
+            match op {
+                Op::Attest { badge, level, valid_for } => {
+                    let expires_at = w.now() + valid_for;
+                    prop_assert!(w.attest(&KNOWN_BADGES[badge], level, expires_at));
+                    revoked[badge] = false;
+                }
+                Op::Revoke { badge } => {
+                    if w.revoke(&KNOWN_BADGES[badge]) {
+                        revoked[badge] = true;
+                    }
+                }
+                Op::Advance { secs } => w.advance(secs),
+            }
+            for (i, badge) in KNOWN_BADGES.iter().enumerate() {
+                if revoked[i] {
+                    prop_assert_eq!(w.registry.get(&w.subject, badge), None);
+                    prop_assert!(!w.registry.badges(&w.subject).contains(badge));
+                }
+            }
+        }
+    }
 }
 
 proptest! {
