@@ -3,7 +3,7 @@
 //! No business data goes on-chain: only the badge id, its level, timestamps
 //! and a hash of the evidence the backend keeps privately.
 
-use soroban_sdk::{contracterror, symbol_short, Symbol};
+use soroban_sdk::{contracterror, contracttype, symbol_short, BytesN, Symbol};
 
 /// Pays invoices from other businesses on time.
 pub const BADGE_ON_TIME: Symbol = symbol_short!("on_time");
@@ -35,6 +35,20 @@ pub const fn is_valid_level(level: u32) -> bool {
 /// Most badge ids one subject may hold. Keeps `badges(subject)` and the
 /// per-subject index bounded.
 pub const MAX_BADGES_PER_SUBJECT: u32 = 16;
+
+/// What is stored per `(subject, badge)`. `expired` is not stored: it
+/// depends on the ledger time of the read, so `get` computes it.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Record {
+    pub level: u32,
+    /// Ledger timestamp of the `attest` call that wrote this record.
+    pub issued_at: u64,
+    /// The badge is expired once the ledger timestamp is `>= expires_at`.
+    pub expires_at: u64,
+    /// SHA-256 of the evidence the backend keeps privately.
+    pub evidence_hash: BytesN<32>,
+}
 
 /// Error codes are part of the public interface: never renumber, only append.
 #[contracterror]
