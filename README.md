@@ -56,7 +56,8 @@ The platform itself (API, indexer, web app) lives in the two sibling repos below
 
 ## Contents
 
-1. [How it works](#1-how-it-works)
+- [About the project](#about-the-project)
+1. [How it works](#1-how-it-works) — big picture, per-contract flows, an end-to-end walkthrough, data and roles, under the hood, glossary
 2. [Getting started](#2-getting-started)
 3. [Contract: `approval-vault`](#3-contract-approval-vault)
 4. [Contract: `invoice-registry`](#4-contract-invoice-registry)
