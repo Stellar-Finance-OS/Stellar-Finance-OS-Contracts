@@ -224,4 +224,28 @@ proptest! {
             prop_assert!(!w.registry.get(&w.subject, badge).unwrap().expired);
         }
     }
+
+    /// Whatever arguments they pass, a signer other than the issuer can never
+    /// create or remove a badge: both calls fail auth and state is unchanged.
+    #[test]
+    fn only_the_issuer_can_write(badge in 0..KNOWN_BADGES.len(), level in 1u32..=3, held in any::<bool>()) {
+        let w = world();
+        let badge = &KNOWN_BADGES[badge];
+        if held {
+            prop_assert!(w.attest(badge, 1, START + 100));
+        }
+        let before = w.registry.get(&w.subject, badge);
+        let mallory = Address::generate(&w.env);
+        let evidence = BytesN::from_array(&w.env, &[1; 32]);
+
+        let args = (w.subject.clone(), badge.clone(), level, START + 50, evidence.clone()).into_val(&w.env);
+        mock(&w.env, &mallory, &w.registry_id, "attest", args);
+        prop_assert!(w.registry.try_attest(&w.subject, badge, &level, &(START + 50), &evidence).is_err());
+
+        let args = (w.subject.clone(), badge.clone()).into_val(&w.env);
+        mock(&w.env, &mallory, &w.registry_id, "revoke", args);
+        prop_assert!(w.registry.try_revoke(&w.subject, badge).is_err());
+
+        prop_assert_eq!(w.registry.get(&w.subject, badge), before);
+    }
 }
