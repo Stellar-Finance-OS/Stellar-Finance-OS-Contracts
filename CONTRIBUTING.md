@@ -12,8 +12,11 @@ so the bar for changes is deliberately high.
 
 ## Making a change
 
-1. Branch from `main`.
-2. Keep each commit small and focused on one thing.
+1. Branch from `main` as `feat/<issue>-short-name`, `fix/<issue>-short-name`,
+   `test/…` or `docs/…`.
+2. Keep each commit small and focused on one thing, with a
+   [Conventional Commits](https://www.conventionalcommits.org) message such as
+   `feat(reputation-registry): add attest`.
 3. For every new or changed entrypoint, add tests for the happy path **and** every failure path.
    Mock auth explicitly; `mock_all_auths()` is only allowed in a test whose name says so.
 4. Run the gate before pushing:
