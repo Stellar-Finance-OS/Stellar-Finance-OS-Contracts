@@ -263,6 +263,7 @@ stateDiagram-v2
     Open --> Open: pay (partial)
     Open --> Paid: pay (paid == amount)
     Open --> Void: void (only if nothing paid)
+    Open --> Closed: close (only if partially paid)
     Paid --> [*]
     Void --> [*]
     Closed --> [*]
