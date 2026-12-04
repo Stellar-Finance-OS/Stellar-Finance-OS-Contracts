@@ -6,8 +6,10 @@
   "deployedAt": null,
   "approvalVault": null,
   "invoiceRegistry": null,
+  "reputationRegistry": null,
   "wasmHash": {
     "approvalVault": null,
-    "invoiceRegistry": null
+    "invoiceRegistry": null,
+    "reputationRegistry": null
   }
 }
