@@ -41,6 +41,9 @@ event shape or error code is a **major** bump.
   - New error 11 `InvalidPayee`: `payee` is the registry itself.
 
 ### Added
+- `reputation-registry` contract (README §10): `__constructor(issuer)`,
+  `attest`, `revoke`, `get`, `badges`, `propose_issuer`, `accept_issuer`,
+  `issuer`.
 - `invoice-registry`: `close(business, id)`, `InvoiceStatus::Closed`, event `closed { business, paid, outstanding }`, error 10 `NothingPaid`. Lets a business finalise a partially paid invoice. Like `void`, `close` looks the invoice up by `(business, id)`, so another business gets `InvoiceNotFound`.
 - `approval-vault` error 14 `InvalidToken`: `propose` now rejects a `token`
   that does not implement the token interface, instead of letting the
