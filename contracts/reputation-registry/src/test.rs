@@ -682,6 +682,21 @@ fn accept_issuer_emits_issuer_changed() {
     );
 }
 
+#[test]
+fn propose_issuer_emits_no_event() {
+    use soroban_sdk::testutils::Events as _;
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    assert!(s
+        .env
+        .events()
+        .all()
+        .filter_by_contract(&s.registry_id)
+        .events()
+        .is_empty());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
