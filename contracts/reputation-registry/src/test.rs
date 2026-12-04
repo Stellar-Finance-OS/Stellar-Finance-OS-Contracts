@@ -5,7 +5,10 @@
 extern crate std;
 
 use soroban_sdk::{
-    testutils::{storage::Instance as _, Address as _, Ledger as _, MockAuth, MockAuthInvoke},
+    testutils::{
+        storage::{Instance as _, Persistent as _},
+        Address as _, Ledger as _, MockAuth, MockAuthInvoke,
+    },
     Address, BytesN, Env, IntoVal, Symbol, Val,
 };
 
@@ -434,6 +437,45 @@ fn issuer_view_extends_instance_ttl() {
     assert!(instance_ttl(&s) < finance_os_common::ttl::INSTANCE_LIFETIME_THRESHOLD);
     s.registry.issuer();
     assert!(instance_ttl(&s) >= finance_os_common::ttl::INSTANCE_LIFETIME_THRESHOLD);
+}
+
+fn record_ttl(s: &Setup, subject: &Address, badge: &Symbol) -> u32 {
+    s.env.as_contract(&s.registry_id, || {
+        s.env
+            .storage()
+            .persistent()
+            .get_ttl(&crate::storage::DataKey::Attestation(
+                subject.clone(),
+                badge.clone(),
+            ))
+    })
+}
+
+#[test]
+fn attestation_ttl_is_extended_on_write() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    assert!(
+        record_ttl(&s, &subject, &types::BADGE_ON_TIME)
+            >= finance_os_common::ttl::PERSISTENT_LIFETIME_THRESHOLD
+    );
+}
+
+#[test]
+fn attestation_ttl_is_extended_on_read() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    let start = record_ttl(&s, &subject, &types::BADGE_ON_TIME);
+    let step = 2 * finance_os_common::ttl::DAY_IN_LEDGERS;
+    s.env.ledger().with_mut(|l| l.sequence_number += step);
+    assert!(
+        record_ttl(&s, &subject, &types::BADGE_ON_TIME)
+            < finance_os_common::ttl::PERSISTENT_LIFETIME_THRESHOLD
+    );
+    s.registry.get(&subject, &types::BADGE_ON_TIME);
+    assert_eq!(record_ttl(&s, &subject, &types::BADGE_ON_TIME), start);
 }
 
 // ---------------------------------------------------------------- types
