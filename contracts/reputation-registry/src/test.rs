@@ -313,6 +313,27 @@ fn get_reports_expired_after_expires_at() {
     assert_eq!(a.level, 2, "the record itself is unchanged");
 }
 
+#[test]
+fn reattesting_an_expired_badge_renews_it() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_BOOKS, 1);
+    s.set_time(START + 2 * YEAR);
+    assert!(
+        s.registry
+            .get(&subject, &types::BADGE_BOOKS)
+            .unwrap()
+            .expired
+    );
+    s.attest(&subject, &types::BADGE_BOOKS, 1);
+    assert!(
+        !s.registry
+            .get(&subject, &types::BADGE_BOOKS)
+            .unwrap()
+            .expired
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
