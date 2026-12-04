@@ -402,3 +402,66 @@ which hasn't been run yet (milestone 7). So:
 - Tagging a release publishes packages whose version equals the tag, and whose contract ids match `deployments/<network>.json` at that tag.
 - A short example in `bindings/README.md` type-checks against the published package.
 - No secrets are committed. Publishing uses only the workflow's scoped token.
+
+---
+
+## 8. Stateful model-based property tests for the vault and invoices
+
+**Labels:** `testing` `security` `approval-vault` `invoice-registry` · **Priority:** 🔴 High · **Size:** M
+
+### Problem
+
+The vault guards the treasury, but its property tests cover only two
+properties, each on a single, freshly built proposal
+(`approval-vault/src/proptests.rs`: `executes_iff_threshold_met`,
+`policy_validation_matches_spec`). The dangerous bugs in a multisig hide in
+**interleavings**: a policy update while payouts are pending, approvals
+pruned after an approver is removed, payment and policy proposals sharing one
+id sequence, expiry, cancellation, and several proposals competing for one
+balance. The example tests cover hand-picked sequences only.
+
+`reputation-registry` already has a model-based test (`state_matches_model`)
+that drives random operation sequences against an in-memory model. The vault
+and the invoice registry should have the same.
+
+### Proposed solution
+
+Add a stateful property test per contract. It generates random sequences of
+operations, applies each to the contract and to a simple Rust model, and
+checks invariants after every step.
+
+**approval-vault operations:** `deposit`, `propose`, `approve` (by a random
+address, including non-approvers), `execute`, `cancel`,
+`propose_policy_update`, `approve_policy_update`, `update_policy`,
+`cancel_policy_update`, and advancing time.
+
+**Invariants:**
+- Funds leave the vault only through `execute` of a proposal that, at that
+  moment, had ≥ `threshold` approvals from the *current* policy and wasn't
+  expired.
+- Vault balance per token == deposits − executed amounts (conservation).
+- A proposal is executed at most once; Executed and Cancelled are terminal.
+- Proposal ids are unique across both kinds and strictly increasing.
+- The policy is always valid (`1 ≤ threshold ≤ approvers ≤ 20`, no duplicates).
+- The stored `approvals` list never exceeds `MAX_APPROVERS`.
+
+**invoice-registry:** random `register` / `pay` / `void` / `close` across
+several businesses sharing ids. Invariants: `paid ≤ amount`, payee balance
+increases equal the sum of `paid`, terminal states are final, and
+`(business, id)` isolation holds.
+
+### Tasks
+
+- [ ] `approval-vault/src/proptests.rs`: an `Op` enum, a strategy, the model, and `vault_state_matches_model`
+- [ ] `invoice-registry/src/proptests.rs`: `registry_state_matches_model`
+- [ ] Tune case counts so `cargo test` stays under ~30 s in CI. Add an `ignored` long-run variant with more cases, plus a scheduled CI job that runs it nightly
+- [ ] If a property fails: fix the bug, keep the shrunk failing case as a regular example test, and note it in `CHANGELOG.md`
+- [ ] Map the new properties in `docs/threat-model.md` (V3, V4, V5, V13, R2–R4)
+- [ ] Optional stretch: a `cargo-fuzz` target using soroban-sdk's fuzz support for longer, coverage-guided runs
+
+### Acceptance criteria
+
+- Both model-based properties run in `cargo test` and pass with at least 48 cases of up to 30 operations.
+- Each listed invariant is asserted after **every** operation, not only at the end.
+- The threat model references the new properties next to the threats they cover.
+- CI time for the `check` job increases by no more than ~30 s.
