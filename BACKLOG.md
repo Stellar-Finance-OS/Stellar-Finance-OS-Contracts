@@ -19,5 +19,5 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 |---|---|---|
 | OPS-1 | Run the testnet deploy workflow (milestone 6) | Needs real approver addresses; fills `deployments/testnet.json` |
 | OPS-2 | Merge the generated TypeScript bindings (milestone 7) | Produced by OPS-1's PR |
-| OPS-3 | Backend indexer consumes `paid` events (milestone 8) | Lives in `finance-os-api` |
+| OPS-3 | Backend indexer consumes `paid` events (milestone 8) | Lives in `Stellar-Finance-OS-API` |
 | OPS-4 | External audit | Required before any mainnet deployment (README §5) |
