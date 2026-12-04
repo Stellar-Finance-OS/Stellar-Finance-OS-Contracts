@@ -203,6 +203,38 @@ A worked example tying the three contracts together. **Acme** is a business with
 
 What the chain guarantees along the way: funds can't leave the vault without two approvers; a payment can't be credited to the wrong invoice or the wrong business; an invoice can't be overpaid or voided after money arrived; and a badge can't be written by anyone but the issuer, nor look current after it expires.
 
+### What lives on-chain and what stays off-chain
+
+| Data | On-chain (contracts) | Off-chain (backend) |
+|---|---|---|
+| Treasury balances and payouts | Token balances, proposals (token, recipient, amount, expiry, approvals, status) | Payment request details, approver comments, accounting |
+| Approver policy | Approver addresses, threshold | Names and roles of the people behind the addresses |
+| Invoices | `(business, id)`, token, amount, `paid`, status, `content_hash`, payee | The invoice document, line items, client name and contact details |
+| Payments | `paid` events (payer, amount, running total) | Reconciliation, receipts, notifications |
+| Reputation | Badge id, level, `issued_at`, `expires_at`, `evidence_hash`, issuer | Badge rules, the evidence itself, the computation |
+
+The link between the two worlds is always a **hash**:
+
+| Hash | Computed from | Used in |
+|---|---|---|
+| `memo_ref` | The backend `PaymentRequest` id | `approval-vault` proposals |
+| Invoice `id` | Invoice number + a backend-held salt | `invoice-registry` key (with `business`) |
+| `content_hash` | The invoice document (e.g. the PDF) | `invoice-registry`; lets anyone check a document matches |
+| `evidence_hash` | The evidence behind a badge | `reputation-registry` attestations |
+
+### Who controls what
+
+| Role | Can | Cannot |
+|---|---|---|
+| **Approver** (in the vault policy) | Propose, approve and cancel payouts and policy changes | Move funds alone; act once removed from the policy (their past approvals stop counting) |
+| **Anyone** | Call `execute` / `update_policy` once approvals are in; read every view | Skip the threshold, expiry or balance checks |
+| **Business** | Register its own invoices; `void` / `close` them | Touch another business's invoices; void an invoice that has received money |
+| **Payee** (e.g. the vault) | Receive payments for an invoice | Void, close or redirect the invoice |
+| **Client / payer** | Pay any Open invoice from its own account | Overpay; pay from someone else's account |
+| **Issuer** (multisig) | Attest and revoke badges; propose a new issuer | Transfer badges; skip expiry, level or badge-id rules |
+| **Subject** (badge holder) | Hold and show its badges | Write, extend or move its own badges |
+| **Deployer** | Deploy the contracts | Anything after deployment (there is no admin) |
+
 ---
 
 ## 2. Getting started
