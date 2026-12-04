@@ -552,6 +552,13 @@ stellar contract invoke --id $REPUTATION --source-account anyone --network testn
   get --subject <G...acme> --badge on_time
 ```
 
+### Deviations from the design proposal
+
+- `NotIssuer` (1) is reserved and never returned. Writes call `require_auth()` on the stored issuer, so a wrong signer fails as a host auth error before contract code runs.
+- `issuer_changed` has a single topic, `[issuer_changed]`, because there is no subject; both `old_issuer` and `new_issuer` are in the data map.
+- `revoke` of an id the subject doesn't hold, including an unknown id, returns `BadgeNotFound` (5) rather than `UnknownBadge` (4).
+- `TooManyBadges` (6) can't be reached while only four badge ids exist; the cap is enforced and unit-tested so it holds if more ids are added.
+
 ---
 
 ## 11. Contributing
