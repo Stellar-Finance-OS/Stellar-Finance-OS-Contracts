@@ -141,6 +141,30 @@ fn attest_creates_badge() {
     assert!(!a.expired);
 }
 
+#[test]
+fn attest_emits_attested_event() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_PAYEE, 3);
+    let expected = crate::events::Attested {
+        subject: subject.clone(),
+        badge: types::BADGE_PAYEE,
+        level: 3,
+        issued_at: START,
+        expires_at: START + YEAR,
+        evidence_hash: s.hash(0xE0),
+    };
+    assert_eq!(
+        s.env
+            .events()
+            .all()
+            .filter_by_contract(&s.registry_id)
+            .events(),
+        [expected.to_xdr(&s.env, &s.registry_id)]
+    );
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
