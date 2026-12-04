@@ -550,6 +550,29 @@ fn attestation_ttl_is_extended_on_read() {
     assert_eq!(record_ttl(&s, &subject, &types::BADGE_ON_TIME), start);
 }
 
+fn index_ttl(s: &Setup, subject: &Address) -> u32 {
+    s.env.as_contract(&s.registry_id, || {
+        s.env
+            .storage()
+            .persistent()
+            .get_ttl(&crate::storage::DataKey::Badges(subject.clone()))
+    })
+}
+
+#[test]
+fn badge_index_ttl_is_extended_on_write_and_read() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    let start = index_ttl(&s, &subject);
+    assert!(start >= finance_os_common::ttl::PERSISTENT_LIFETIME_THRESHOLD);
+    let step = 2 * finance_os_common::ttl::DAY_IN_LEDGERS;
+    s.env.ledger().with_mut(|l| l.sequence_number += step);
+    assert!(index_ttl(&s, &subject) < finance_os_common::ttl::PERSISTENT_LIFETIME_THRESHOLD);
+    s.registry.badges(&subject);
+    assert_eq!(index_ttl(&s, &subject), start);
+}
+
 // ---------------------------------------------------------------- types
 
 #[test]
