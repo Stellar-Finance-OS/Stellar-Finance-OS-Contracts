@@ -106,6 +106,30 @@ impl Setup<'_> {
         }
     }
 
+    fn try_propose_issuer(&self, signer: &Address, new_issuer: &Address) -> Result<(), Option<()>> {
+        let args = (new_issuer.clone(),).into_val(&self.env);
+        auth(&self.env, signer, &self.registry_id, "propose_issuer", args);
+        // `propose_issuer` has no contract errors: it can only fail auth.
+        match self.registry.try_propose_issuer(new_issuer) {
+            Ok(Ok(())) => Ok(()),
+            _ => Err(None),
+        }
+    }
+
+    fn try_accept_issuer(
+        &self,
+        signer: &Address,
+        new_issuer: &Address,
+    ) -> Result<(), Option<Error>> {
+        let args = (new_issuer.clone(),).into_val(&self.env);
+        auth(&self.env, signer, &self.registry_id, "accept_issuer", args);
+        match self.registry.try_accept_issuer(new_issuer) {
+            Ok(Ok(())) => Ok(()),
+            Err(Ok(e)) => Err(Some(e)),
+            _ => Err(None),
+        }
+    }
+
     /// Issuer attests `badge` at `level` for `subject`, valid for a year.
     fn attest(&self, subject: &Address, badge: &Symbol, level: u32) {
         self.try_attest(&self.issuer, subject, badge, level, self.now() + YEAR)
@@ -619,6 +643,22 @@ fn revoked_badge_can_be_reattested() {
         2
     );
     assert_eq!(s.registry.badges(&subject).len(), 1);
+}
+
+// ---------------------------------------------------------------- issuer rotation
+
+#[test]
+fn rotation_replaces_issuer() {
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    assert_eq!(
+        s.registry.issuer(),
+        s.issuer,
+        "nothing changes until accepted"
+    );
+    s.try_accept_issuer(&next, &next).unwrap();
+    assert_eq!(s.registry.issuer(), next);
 }
 
 // ---------------------------------------------------------------- recorded auth trees
