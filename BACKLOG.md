@@ -13,7 +13,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 | # | Item | Notes |
 |---|---|---|
 | RR-3 | `storage.rs`: issuer, pending issuer, attestations, per-subject badge index | Persistent entries get `ttl::extend_persistent` on every read and write |
-| RR-4 | `events.rs`: `attested`, `revoked`, `issuer_changed` | Update `docs/events.md` and the `event_topic_xdr_matches_docs` test together |
 | RR-5 | `__constructor(issuer)` and `issuer()` | |
 | RR-6 | `attest(subject, badge, level, expires_at, evidence_hash)` | Failure paths: wrong signer, level 0 and 4, past expiry, unknown badge |
 | RR-7 | `get(subject, badge)` with `expired: bool` | Expired once `now >= expires_at`, like the vault |
