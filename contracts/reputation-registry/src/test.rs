@@ -295,6 +295,24 @@ fn get_unknown_returns_none() {
     assert_eq!(s.registry.get(&subject, &Symbol::new(&s.env, "vip")), None);
 }
 
+#[test]
+fn get_reports_expired_after_expires_at() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 2);
+    s.set_time(START + YEAR - 1);
+    assert!(
+        !s.registry
+            .get(&subject, &types::BADGE_ON_TIME)
+            .unwrap()
+            .expired
+    );
+    s.set_time(START + YEAR);
+    let a = s.registry.get(&subject, &types::BADGE_ON_TIME).unwrap();
+    assert!(a.expired, "expired once now >= expires_at");
+    assert_eq!(a.level, 2, "the record itself is unchanged");
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
