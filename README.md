@@ -502,7 +502,7 @@ Stores **payment reputation badges** for businesses so anyone can verify them on
 
 ### Events
 
-Topics: `[<event name>, subject]`. Data: a map of the fields below.
+Topics: `[<event name>, subject]` (for `issuer_changed`, which has no subject: just `[issuer_changed]`). Data: a map of the fields below. Topic filters are in [`docs/events.md`](docs/events.md).
 
 | Event | Data | Emitted by |
 |---|---|---|
