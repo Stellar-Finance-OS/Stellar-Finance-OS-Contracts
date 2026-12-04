@@ -520,6 +520,12 @@ Topics: `[<event name>, subject]`. Data: a map of the fields below.
 | 6 | `TooManyBadges` | Subject would exceed 16 badge ids |
 | 7 | `NoPendingIssuer` | `accept_issuer` without a matching proposal |
 
+### Security requirements
+
+Everything in [§5](#5-security) applies, plus: a test for every failure path above (wrong signer on `attest`/`revoke`, level 0 and 4, past expiry, unknown badge, revoking a missing badge, accepting without a proposal); TTL extended on every read and write like the other contracts; a property test that `get` never returns an unexpired badge after `revoke`.
+
+**Known limitation:** the registry proves *who* issued a badge, not that the issuer's rules were fair. That trust lives in the published badge rules and the issuer multisig.
+
 ## License
 
 Apache-2.0
