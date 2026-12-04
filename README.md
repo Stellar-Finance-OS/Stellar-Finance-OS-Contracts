@@ -121,7 +121,7 @@ flowchart LR
 ```
 
 - **Money only moves through the token contract.** The registry never holds funds: a payment goes straight from the client to the invoice's `payee`. The vault holds funds and releases them only through `execute`.
-- **The backend never has custody or special rights.** It reads events, prepares transactions for users to sign, and computes badges. Users and approvers sign with their own wallets.
+- **The backend never has custody or special rights over the contracts.** It reads events and computes badges. Businesses, clients and approvers sign their own calls with their own keys, through the app's wallet integration.
 - **Reputation is computed off-chain, recorded on-chain.** The badge engine decides, the issuer multisig signs, and the registry makes the result public and tamper-evident.
 
 ### Paying out from the treasury (`approval-vault`)
