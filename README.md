@@ -479,6 +479,13 @@ Stores **payment reputation badges** for businesses so anyone can verify them on
 | `books` | Clean Books: consecutive months reconciled | 1–3 |
 | `volume` | Volume tier (tier only, never an amount) | 1–3 |
 
+### Design rules
+
+- **Records, not tokens.** There is no `transfer`: a badge belongs to its `subject` address and can't be sold or moved.
+- **Only the issuer writes.** `attest` and `revoke` require the stored `issuer`'s auth. The issuer should itself be an `approval-vault`-style multisig, not a single key.
+- **Everything expires.** Each attestation has `expires_at`; `get` reports an expired badge as expired, so stale reputation never looks current.
+- **No business data on-chain.** Only `badge`, `level`, `issued_at`, `expires_at` and `evidence_hash` (a SHA-256 of the evidence the backend keeps privately). No amounts, counterparties or invoice details.
+
 ## License
 
 Apache-2.0
