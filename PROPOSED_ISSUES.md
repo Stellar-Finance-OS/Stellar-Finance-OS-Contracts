@@ -303,3 +303,52 @@ any API changes, then remove every audit ignore that the upgrade resolves.
 - `.cargo/audit.toml` has no ignore that the upgrade made unnecessary, and each one that remains has a current justification.
 - All event topic XDR values in `docs/events.md` are unchanged, or the PR is marked breaking with a migration note.
 - Wasm size stays under the 64 KiB CI limit, and coverage of each `lib.rs` stays at 100% lines.
+
+---
+
+## 6. Batch `attest` / `revoke` in reputation-registry
+
+**Labels:** `reputation-registry` `enhancement` · **Priority:** 🟠 Medium · **Size:** M
+
+### Problem
+
+Every badge expires (README §10, "Everything expires"), so the badge engine has
+to **re-attest every active badge** on a regular schedule, and revoke badges in
+bulk when evidence is withdrawn. Today each `attest` / `revoke` is a separate
+transaction. The issuer is supposed to be a **multisig**, so each of those
+transactions needs the multisig to collect signatures. For a few hundred
+businesses with up to four badges each, that's an operational burden and a
+real fee cost. It also tempts operators to use a single hot key as issuer,
+which is the exact risk the multisig recommendation exists to avoid.
+
+### Proposed solution
+
+- `attest_batch(entries: Vec<AttestInput>)`, where `AttestInput` is
+  `{ subject, badge, level, expires_at, evidence_hash }`. One
+  `issuer.require_auth()` for the whole batch.
+- `revoke_batch(entries: Vec<RevokeInput>)` with `{ subject, badge }`.
+- **All-or-nothing:** every entry is validated with the same rules as
+  `attest` / `revoke`. Any failure reverts the whole batch, and the error says
+  which rule failed.
+- Bounded: `MAX_BATCH` entries (sized from issue 4's cost tests; start at
+  25), and a new error `BatchTooLarge` (8). An empty batch is `EmptyBatch` (9).
+- Emits the same per-entry `attested` / `revoked` events, so the indexer and
+  the event schema don't change.
+- Refactor `attest` and `revoke` so the single and batch paths share one
+  validated internal function.
+
+### Tasks
+
+- [ ] `types.rs`: `AttestInput`, `RevokeInput`, `MAX_BATCH`; append errors 8 and 9
+- [ ] `lib.rs`: `attest_batch`, `revoke_batch`, and the shared internal helpers
+- [ ] Tests: happy path; one invalid entry reverts the whole batch, with no records or events from the valid ones; wrong signer; over-limit and empty batches; duplicate `(subject, badge)` in one batch (last one wins, or it's rejected — decide and document); exact auth tree (one issuer auth)
+- [ ] Property test: a batch has exactly the same effect as applying its entries one by one, or fails atomically
+- [ ] Cost test in issue 4's harness for a full batch
+- [ ] Update README §10 function table, `docs/threat-model.md` (P-rows), `docs/testnet-runbook.md`, `CHANGELOG.md`
+
+### Acceptance criteria
+
+- A batch of `MAX_BATCH` valid entries succeeds in one transaction with one issuer authorisation, and emits one event per entry.
+- If any entry is invalid, no state changes and no events are emitted.
+- The single `attest` / `revoke` entrypoints keep their signatures and behaviour (additive, non-breaking change).
+- A full batch fits within the cost budget from issue 4.
