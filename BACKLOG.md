@@ -12,7 +12,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 
 | # | Item | Notes |
 |---|---|---|
-| RR-1 | Scaffold `contracts/reputation-registry` | Same layout as the other contracts: `lib.rs`, `types.rs`, `storage.rs`, `events.rs`, `test.rs`, `proptests.rs` |
 | RR-2 | `types.rs`: `Error` (codes 1–7), `Attestation`, badge ids, level bounds | Error codes are public API: append-only |
 | RR-3 | `storage.rs`: issuer, pending issuer, attestations, per-subject badge index | Persistent entries get `ttl::extend_persistent` on every read and write |
 | RR-4 | `events.rs`: `attested`, `revoked`, `issuer_changed` | Update `docs/events.md` and the `event_topic_xdr_matches_docs` test together |

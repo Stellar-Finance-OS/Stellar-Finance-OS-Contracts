@@ -15,6 +15,12 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 | `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) | `feat/readme-restructure` |
 | `LICENSE` file (Apache-2.0) | `feat/readme-restructure` |
 
+## reputation-registry
+
+| Item | Closed by |
+|---|---|
+| RR-1: Scaffold `contracts/reputation-registry` | `feat/readme-restructure` |
+
 ## invoice-registry
 
 | Item | Closed by |
