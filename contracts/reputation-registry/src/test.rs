@@ -285,6 +285,47 @@ fn attest_replaces_existing_badge() {
     assert_eq!(a.expires_at, START + 100 + YEAR);
 }
 
+// ---------------------------------------------------------------- recorded auth trees
+
+/// The recorded authorisation for a direct call to `contract.fn_name(args)`.
+fn contract_call(
+    env: &Env,
+    contract: &Address,
+    fn_name: &str,
+    args: soroban_sdk::Vec<Val>,
+) -> soroban_sdk::testutils::AuthorizedInvocation {
+    soroban_sdk::testutils::AuthorizedInvocation {
+        function: soroban_sdk::testutils::AuthorizedFunction::Contract((
+            contract.clone(),
+            Symbol::new(env, fn_name),
+            args,
+        )),
+        sub_invocations: std::vec![],
+    }
+}
+
+#[test]
+fn attest_requires_exactly_the_issuer_auth() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    let args = (
+        subject.clone(),
+        types::BADGE_ON_TIME,
+        1u32,
+        START + YEAR,
+        s.hash(0xE0),
+    )
+        .into_val(&s.env);
+    assert_eq!(
+        s.env.auths(),
+        std::vec![(
+            s.issuer.clone(),
+            contract_call(&s.env, &s.registry_id, "attest", args)
+        )]
+    );
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
