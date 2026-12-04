@@ -538,6 +538,19 @@ fn revoke_rejects_missing_badge() {
     );
 }
 
+#[test]
+fn revoke_twice_fails() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    assert_eq!(
+        s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME),
+        Err(Some(Error::BadgeNotFound))
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
