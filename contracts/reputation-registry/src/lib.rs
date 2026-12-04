@@ -10,6 +10,8 @@ mod storage;
 pub mod types;
 
 #[cfg(test)]
+mod proptests;
+#[cfg(test)]
 mod test;
 
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol, Vec};
