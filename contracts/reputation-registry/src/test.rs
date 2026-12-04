@@ -561,6 +561,25 @@ fn revoke_unknown_badge_id_is_not_found() {
     );
 }
 
+#[test]
+fn revoke_keeps_other_badges() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.attest(&subject, &types::BADGE_PAYEE, 2);
+    s.attest(&subject, &types::BADGE_BOOKS, 3);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_PAYEE)
+        .unwrap();
+    assert_eq!(
+        s.registry.badges(&subject),
+        soroban_sdk::vec![&s.env, types::BADGE_ON_TIME, types::BADGE_BOOKS]
+    );
+    assert_eq!(
+        s.registry.get(&subject, &types::BADGE_BOOKS).unwrap().level,
+        3
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
