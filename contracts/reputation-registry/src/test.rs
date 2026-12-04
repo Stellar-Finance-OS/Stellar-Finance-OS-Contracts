@@ -503,6 +503,19 @@ fn revoke_emits_revoked_event() {
     );
 }
 
+#[test]
+fn revoke_rejects_wrong_signer() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    let mallory = Address::generate(&s.env);
+    assert_eq!(
+        s.try_revoke(&mallory, &subject, &types::BADGE_ON_TIME),
+        Err(None)
+    );
+    assert!(s.registry.get(&subject, &types::BADGE_ON_TIME).is_some());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
