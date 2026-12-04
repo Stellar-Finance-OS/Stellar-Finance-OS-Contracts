@@ -125,6 +125,7 @@ cd Stellar-Finance-OS-Contracts
 ./scripts/build.sh        # wraps `stellar contract build`
 # → target/wasm32v1-none/release/approval_vault.wasm
 # → target/wasm32v1-none/release/invoice_registry.wasm
+# → target/wasm32v1-none/release/reputation_registry.wasm
 ```
 
 > [!WARNING]
