@@ -5,6 +5,8 @@
 //! Spec: README §10. Work items: RR-1 … RR-15 in BACKLOG.md.
 #![no_std]
 
+pub mod types;
+
 use soroban_sdk::{contract, contractimpl};
 
 #[contract]
