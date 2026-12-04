@@ -406,7 +406,7 @@ Releases are tagged with semver. **Changing an event shape, a function signature
 
 | Command | What it does |
 |---|---|
-| `./scripts/check.sh` | `cargo fmt --check`, `clippy -D warnings`, `cargo test`, the same gate CI runs |
+| `./scripts/check.sh` | Merge guard, `cargo fmt --check`, `clippy -D warnings`, `cargo test`, the same gate CI runs |
 | `./scripts/build.sh` | Builds optimized Wasm via `stellar contract build` |
 | `./scripts/coverage.sh [--html]` | Coverage report (excludes test modules) |
 | `./scripts/deploy.sh testnet` | Deploys and writes `deployments/testnet.json` |
@@ -560,7 +560,7 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 | `LICENSE` file (Apache-2.0) | ✅ |
 | `CODE_OF_CONDUCT.md` | ✅ |
 | `CODEOWNERS` for `contracts/`, `.github/`, `scripts/deploy.sh` | ✅ |
-| Merge guard: reject conflict markers | ⬜ |
+| Merge guard: reject conflict markers (`scripts/check-conflict-markers.sh`, run by `check.sh`) | ✅ |
 | `BACKLOG.md` (open) / `ISSUES.md` (done) | ⬜ |
 
 ## License
