@@ -152,3 +152,51 @@ remember, and the public can't check it by looking at the chain.
 - `allowed_tokens()` returns exactly the configured list. On the registry it can't be changed after deployment.
 - The vault's list can only change through `propose_policy_update` → `update_policy` with threshold approvals.
 - The existing tests pass with an empty allow-list, or are updated to configure the test SAC.
+
+---
+
+## 3. On-chain due dates so "paid on time" is verifiable
+
+**Labels:** `invoice-registry` `reputation` `breaking-change` · **Priority:** 🟠 Medium · **Size:** M
+
+### Problem
+
+The headline reputation badge is `on_time` ("pays invoices from other
+businesses on time", README §10). But an `Invoice`
+(`invoice-registry/src/types.rs`) has **no due date**, and the `paid` event
+doesn't say *when* the invoice was settled relative to any deadline. So
+"on time" can only be judged from off-chain data held by the backend. The
+contract records the outcome without recording the facts it depends on, which
+undercuts the point of putting reputation on-chain.
+
+### Proposed solution
+
+- `register(business, id, token, amount, content_hash, payee, due_at: u64)`.
+  `due_at` must be in the future at registration (`InvalidDueDate`, next free
+  code). `0` means "no due date", for invoices without terms.
+- `Invoice` gains `due_at: u64` and `settled_at: Option<u64>`. `settled_at` is
+  set to the ledger timestamp in the `pay` call that makes the invoice
+  `Paid`.
+- The `paid` event gains `late: bool`, true when the payment that settles the
+  invoice lands after `due_at` (always false while still partially paid, and
+  when `due_at == 0`). `registered` gains `due_at`.
+- Document how the badge engine uses these fields. The `on_time` badge's
+  `evidence_hash` should commit to the set of `(business, id)` invoices it was
+  computed from, so anyone can recompute the result from chain data.
+
+### Tasks
+
+- [ ] `types.rs`: `Invoice.due_at`, `Invoice.settled_at`; append the `InvalidDueDate` error
+- [ ] `register`: validate and store `due_at`; `pay`: set `settled_at`, compute `late`
+- [ ] `events.rs`: `registered.due_at`, `paid.late`; update `docs/events.md`, the XDR doc test, and the mirroring rules
+- [ ] Tests: on-time settlement; late settlement; partial payments before and after `due_at` (only the settling payment decides `late`); `due_at == 0`; past `due_at` rejected; `close` / `void` leave `settled_at` unset
+- [ ] Property test: `late == (settled_at > due_at && due_at != 0)` for every settled invoice
+- [ ] Update README §4, the §1 diagram, `docs/testnet-runbook.md` §5, `CHANGELOG.md` (major bump)
+- [ ] Short section in README §10 on how `on_time` evidence maps to registry data
+
+### Acceptance criteria
+
+- For every Paid invoice with a due date, a third party can tell from chain data alone (the `registered` and final `paid` event, or `get`) whether it was paid on time.
+- `late` is computed in the same call that sets `status = Paid`, from the ledger timestamp, not from caller input.
+- Invoices with `due_at == 0` behave exactly as today, apart from the new fields.
+- `./scripts/check.sh` passes, and `invoice-registry/src/lib.rs` stays at 100% line coverage.
