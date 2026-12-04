@@ -135,7 +135,8 @@ cd Stellar-Finance-OS-Contracts
 ```
 ├── contracts/
 │   ├── approval-vault/src/     # lib.rs (entrypoints) · types.rs · storage.rs · events.rs · test.rs
-│   └── invoice-registry/src/   # same layout
+│   ├── invoice-registry/src/   # same layout
+│   └── reputation-registry/    # (planned) same layout — see §10
 ├── packages/common/            # shared TTL policy + amount validation
 ├── bindings/                   # generated TypeScript clients (do not edit)
 ├── deployments/                # <network>.json: contract ids + Wasm hashes
