@@ -15,7 +15,7 @@ mod test;
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol};
 
 use crate::events::Attested;
-use crate::types::{Error, Record};
+use crate::types::{Attestation, Error, Record};
 
 #[contract]
 pub struct ReputationRegistry;
@@ -83,5 +83,15 @@ impl ReputationRegistry {
         }
         .publish(&env);
         Ok(())
+    }
+
+    /// `subject`'s `badge`, or `None` if it doesn't hold it. An expired badge
+    /// is still returned, with `expired: true`, so callers can tell "never
+    /// held" from "lapsed".
+    pub fn get(env: Env, subject: Address, badge: Symbol) -> Option<Attestation> {
+        storage::bump_instance(&env);
+        let now = env.ledger().timestamp();
+        storage::get_record(&env, &subject, &badge)
+            .map(|record| Attestation::from_record(badge, record, now))
     }
 }

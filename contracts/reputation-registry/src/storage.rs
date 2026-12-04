@@ -38,6 +38,15 @@ pub fn set_issuer(env: &Env, issuer: &Address) {
     env.storage().instance().set(&DataKey::Issuer, issuer);
 }
 
+pub fn get_record(env: &Env, subject: &Address, badge: &Symbol) -> Option<Record> {
+    let key = DataKey::Attestation(subject.clone(), badge.clone());
+    let record = env.storage().persistent().get(&key);
+    if record.is_some() {
+        ttl::extend_persistent(env, &key);
+    }
+    record
+}
+
 pub fn set_record(env: &Env, subject: &Address, badge: &Symbol, record: &Record) {
     let key = DataKey::Attestation(subject.clone(), badge.clone());
     env.storage().persistent().set(&key, record);
