@@ -720,6 +720,19 @@ fn accept_issuer_without_proposal_fails() {
     assert_eq!(s.registry.issuer(), s.issuer);
 }
 
+#[test]
+fn accept_issuer_rejects_a_different_address() {
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    let other = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    assert_eq!(
+        s.try_accept_issuer(&other, &other),
+        Err(Some(Error::NoPendingIssuer))
+    );
+    assert_eq!(s.registry.issuer(), s.issuer);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
