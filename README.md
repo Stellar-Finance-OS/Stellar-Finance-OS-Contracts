@@ -558,7 +558,7 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 | Dependabot, issue templates, PR template | ✅ |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, threat model | ✅ |
 | `LICENSE` file (Apache-2.0) | ✅ |
-| `CODE_OF_CONDUCT.md` | ⬜ |
+| `CODE_OF_CONDUCT.md` | ✅ |
 | `CODEOWNERS` for `contracts/`, `.github/`, `scripts/deploy.sh` | ⬜ |
 | Merge guard: reject conflict markers | ⬜ |
 | `BACKLOG.md` (open) / `ISSUES.md` (done) | ⬜ |
