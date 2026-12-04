@@ -47,6 +47,12 @@ event shape or error code is a **major** bump.
 - `reputation-registry` events: `attested`, `revoked`, `issuer_changed`
   (topic filters in `docs/events.md`).
 - `reputation-registry` errors 1–7; 1 `NotIssuer` is reserved.
+- Deployment: `deploy.sh` needs `REPUTATION_ISSUER`; `deployments/*.json`
+  gain `reputationRegistry` and `wasmHash.reputationRegistry`; the testnet
+  workflow takes a `reputation_issuer` input and smoke-tests `issuer()`.
+- Repository standards (README §12): `LICENSE`, `CODE_OF_CONDUCT.md`,
+  `.github/CODEOWNERS`, `BACKLOG.md`, `ISSUES.md`, and a conflict-marker merge
+  guard run by `check.sh`.
 - `invoice-registry`: `close(business, id)`, `InvoiceStatus::Closed`, event `closed { business, paid, outstanding }`, error 10 `NothingPaid`. Lets a business finalise a partially paid invoice. Like `void`, `close` looks the invoice up by `(business, id)`, so another business gets `InvoiceNotFound`.
 - `approval-vault` error 14 `InvalidToken`: `propose` now rejects a `token`
   that does not implement the token interface, instead of letting the
