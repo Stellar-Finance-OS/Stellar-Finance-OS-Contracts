@@ -255,3 +255,51 @@ the current network limits**. Record the measured numbers in a new
 - The tests use the optimized Wasm built by `stellar contract build`, not the native test registration.
 - `docs/costs.md` lists the current figures, and CI fails on a regression past the budget.
 - If any current worst case is already above 50% of a limit, the issue documents it and either lowers the bound (e.g. `MAX_APPROVERS`) or explains the margin.
+
+---
+
+## 5. Upgrade to soroban-sdk 30 and retire the audit ignores
+
+**Labels:** `dependencies` `supply-chain` `ci` · **Priority:** 🟠 Medium · **Size:** M
+
+### Problem
+
+The workspace is pinned to `soroban-sdk = "29.0.1"` (README §9: "30.x was RC"
+at the time). That pin now carries known supply-chain debt, all of it in the
+native test host:
+
+- `.cargo/audit.toml` ignores **RUSTSEC-2026-0387** (`crypto-bigint 0.5.5`) and
+  **RUSTSEC-2026-0620** (`curve25519-dalek 4.1.3` via `ed25519-dalek 2.x`).
+  Neither can be fixed without a newer `soroban-env-host`.
+- `cargo audit` reports nine *unsound* warnings for `heapless 0.8.0` (fixed in
+  ≥ 0.9.4), plus unmaintained `chrono` and `paste`.
+- `Cargo.lock` pins `curve25519-dalek 5.1.0` by hand, because
+  `soroban-env-host`'s `>=4.1.3` requirement otherwise collapses onto the
+  vulnerable 4.1.3. A plain `cargo update` could silently undo that.
+
+None of this reaches the contract Wasm today, but every ignore is a standing
+exception that reviewers and auditors must re-justify. An external audit
+(README §5) should happen on a current SDK.
+
+### Proposed solution
+
+Move to the current stable soroban-sdk 30.x and the matching Stellar CLI. Fix
+any API changes, then remove every audit ignore that the upgrade resolves.
+
+### Tasks
+
+- [ ] Bump `soroban-sdk` in `Cargo.toml`; update the Stellar CLI pin in `ci.yml`, `deploy-testnet.yml`, `release.yml` and the version check in `scripts/build.sh`
+- [ ] Fix compile errors and API changes in the contracts and tests (events, `contractevent`, testutils, `cost_estimate`)
+- [ ] Re-run `event_topic_xdr_matches_docs` in all three contracts; event XDR must be unchanged, or the change is documented as breaking
+- [ ] Check whether contract storage layout and error codes are unchanged
+- [ ] `cargo audit`: remove ignores that no longer apply. For any that remain, update the reason and revisit trigger
+- [ ] Remove the manual `curve25519-dalek` lockfile pin if the new host no longer needs it
+- [ ] Rebuild the Wasm; compare sizes with the current 17.4 KB / 9.8 KB / 8.4 KB and note them in the PR
+- [ ] Regenerate `docs/coverage.md`; update README §9 pinned versions, `docs/verifying-builds.md` and `CHANGELOG.md`
+
+### Acceptance criteria
+
+- `./scripts/check.sh`, `./scripts/build.sh` and `cargo audit` all pass in CI.
+- `.cargo/audit.toml` has no ignore that the upgrade made unnecessary, and each one that remains has a current justification.
+- All event topic XDR values in `docs/events.md` are unchanged, or the PR is marked breaking with a migration note.
+- Wasm size stays under the 64 KiB CI limit, and coverage of each `lib.rs` stays at 100% lines.
