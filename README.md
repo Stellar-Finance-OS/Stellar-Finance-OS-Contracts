@@ -486,6 +486,18 @@ Stores **payment reputation badges** for businesses so anyone can verify them on
 - **Everything expires.** Each attestation has `expires_at`; `get` reports an expired badge as expired, so stale reputation never looks current.
 - **No business data on-chain.** Only `badge`, `level`, `issued_at`, `expires_at` and `evidence_hash` (a SHA-256 of the evidence the backend keeps privately). No amounts, counterparties or invoice details.
 
+### Functions
+
+| Function | Who can call | What it does |
+|---|---|---|
+| `__constructor(issuer)` | deployer (once) | Sets the issuer address |
+| `attest(subject, badge, level, expires_at, evidence_hash)` | issuer | Creates or replaces the subject's badge. `level` 1–3, `expires_at` in the future |
+| `revoke(subject, badge)` | issuer | Removes a badge (e.g. evidence later found invalid) |
+| `get(subject, badge) → Option<Attestation>` | anyone | Returns the attestation, with `expired: bool` |
+| `badges(subject) → Vec<Symbol>` | anyone | Badge ids held by a subject (bounded: at most 16) |
+| `propose_issuer(new_issuer)` / `accept_issuer(new_issuer)` | current issuer / new issuer | Two-step issuer rotation so a typo can't lock the registry |
+| `issuer()` | anyone | Current issuer |
+
 ## License
 
 Apache-2.0
