@@ -19,6 +19,7 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 
 | Item | Closed by |
 |---|---|
+| RR-12: Docs: threat model, coverage report, testnet runbook | `feat/readme-restructure` |
 | RR-15: Deploy workflow: issuer input + smoke test | `feat/readme-restructure` |
 | RR-14: `bindings.sh`, `verify-deployment.sh`, `build.sh` include the new contract | `feat/readme-restructure` |
 | RR-13: `deploy.sh` + `deployments/*.json` include `reputationRegistry` | `feat/readme-restructure` |

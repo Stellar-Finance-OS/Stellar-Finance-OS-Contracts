@@ -12,7 +12,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 
 | # | Item | Notes |
 |---|---|---|
-| RR-12 | Docs: threat model, coverage report, testnet runbook | |
 
 ## Operations
 
