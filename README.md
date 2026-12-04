@@ -556,7 +556,7 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 | Release workflow publishing Wasm + `SHA256SUMS` | ✅ |
 | Dependabot, issue templates, PR template | ✅ |
 | `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, threat model | ✅ |
-| `LICENSE` file (Apache-2.0) | ⬜ README declares it; the file itself is missing |
+| `LICENSE` file (Apache-2.0) | ✅ |
 | `CODE_OF_CONDUCT.md` | ⬜ |
 | `CODEOWNERS` for `contracts/`, `.github/`, `scripts/deploy.sh` | ⬜ |
 | Merge guard: reject conflict markers | ⬜ |
@@ -564,4 +564,4 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 
 ## License
 
-Apache-2.0
+Apache-2.0 — see [`LICENSE`](LICENSE).
