@@ -202,6 +202,20 @@ fn attest_rejects_level_four() {
     assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
 }
 
+#[test]
+fn attest_accepts_levels_one_to_three() {
+    let s = Setup::new();
+    for (level, badge) in [
+        (1, types::BADGE_ON_TIME),
+        (2, types::BADGE_PAYEE),
+        (3, types::BADGE_BOOKS),
+    ] {
+        let subject = Address::generate(&s.env);
+        s.attest(&subject, &badge, level);
+        assert_eq!(s.registry.get(&subject, &badge).unwrap().level, level);
+    }
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
