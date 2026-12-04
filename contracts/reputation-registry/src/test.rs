@@ -770,6 +770,28 @@ fn accept_issuer_twice_fails() {
     );
 }
 
+#[test]
+fn old_issuer_loses_rights_after_rotation() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let next = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    s.try_accept_issuer(&next, &next).unwrap();
+
+    let res = s.try_attest(&s.issuer, &subject, &types::BADGE_PAYEE, 1, START + YEAR);
+    assert_eq!(res, Err(None), "old issuer can no longer attest");
+    assert_eq!(
+        s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME),
+        Err(None),
+        "old issuer can no longer revoke"
+    );
+    s.try_attest(&next, &subject, &types::BADGE_PAYEE, 2, START + YEAR)
+        .unwrap();
+    s.try_revoke(&next, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
