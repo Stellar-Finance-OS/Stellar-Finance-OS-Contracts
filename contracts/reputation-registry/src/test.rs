@@ -516,6 +516,18 @@ fn revoke_rejects_wrong_signer() {
     assert!(s.registry.get(&subject, &types::BADGE_ON_TIME).is_some());
 }
 
+#[test]
+fn revoke_rejects_subject_as_signer() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    assert_eq!(
+        s.try_revoke(&subject, &subject, &types::BADGE_ON_TIME),
+        Err(None)
+    );
+    assert!(s.registry.get(&subject, &types::BADGE_ON_TIME).is_some());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
