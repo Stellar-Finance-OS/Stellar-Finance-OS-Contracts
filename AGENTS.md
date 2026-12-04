@@ -1,6 +1,6 @@
-# AGENTS.md — rules for AI agents working in finance-os-contracts
+# AGENTS.md — rules for AI agents working in Stellar-Finance-OS-Contracts
 
-Read `README.md` first. The function tables (§3, §4) and security requirements (§5) are the spec.
+Read `README.md` first. The function tables (§3, §4, §10) and security requirements (§5) are the spec.
 
 ## Rules
 
@@ -30,7 +30,7 @@ Read `README.md` first. The function tables (§3, §4) and security requirements
 ## Prompt template
 
 ```
-You are working in finance-os-contracts. Read README.md and AGENTS.md first.
+You are working in Stellar-Finance-OS-Contracts. Read README.md and AGENTS.md first.
 Task: <task # and name>. Follow the function tables and security requirements exactly.
 Deliver: contract code + tests for every failure path. List any deviations from the README.
 ```
