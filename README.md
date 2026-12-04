@@ -396,7 +396,7 @@ For a full hands-on walkthrough of every flow on testnet, see [`docs/testnet-run
 |---|---|---|
 | [`deployments/<network>.json`](deployments/README.md) | backend | Read via `CONTRACT_DEPLOYMENTS_PATH` |
 | [`bindings/`](bindings/README.md) (TypeScript) | backend `packages/stellar`, web `packages/wallet` | Package or git dependency |
-| Events ([§3](#events), [§4](#events-1)) | backend indexer | The tables above are the contract. [`docs/events.md`](docs/events.md) has the topic filters (base64 XDR) and mirroring rules |
+| Events ([§3](#events), [§4](#events-1), [§10](#events-2)) | backend indexer | The tables above are the contract. [`docs/events.md`](docs/events.md) has the topic filters (base64 XDR) and mirroring rules |
 
 ### Versioning
 
@@ -415,7 +415,7 @@ Releases are tagged with semver. **Changing an event shape, a function signature
 | `./scripts/bindings.sh` | Regenerates `bindings/` |
 | `./scripts/verify-deployment.sh testnet` | Checks the on-chain Wasm hashes against the deployment record and local build |
 
-**CI** (`.github/workflows/ci.yml`) runs on every push and PR: the check gate, a `stellar contract build` with a 64 KiB size limit, a coverage job (HTML report as an artifact), and `cargo audit`. Pushing a `vX.Y.Z` tag runs **Release**, which publishes both Wasm files with `SHA256SUMS`.
+**CI** (`.github/workflows/ci.yml`) runs on every push and PR: the check gate, a `stellar contract build` with a 64 KiB size limit, a coverage job (HTML report as an artifact), and `cargo audit`. Pushing a `vX.Y.Z` tag runs **Release**, which publishes every contract's Wasm file with `SHA256SUMS`.
 
 **Testing conventions:**
 - Auth is mocked **explicitly per call**. `mock_all_auths()` is only allowed in a test whose name says so, so auth bugs can't hide.
@@ -431,7 +431,7 @@ Read [`AGENTS.md`](AGENTS.md) first. It has the rules (tests for every failure p
 
 ```
 You are working in Stellar-Finance-OS-Contracts. Read README.md and AGENTS.md first.
-Task: <what to change>. Follow the function tables (§3, §4) and security requirements (§5) exactly.
+Task: <what to change>. Follow the function tables (§3, §4, §10) and security requirements (§5) exactly.
 Deliver: contract code + tests for every failure path. List any deviations from the README.
 ```
 
