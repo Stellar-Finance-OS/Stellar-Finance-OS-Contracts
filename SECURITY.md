@@ -25,6 +25,6 @@ We aim to acknowledge reports within 3 working days.
 
 | In scope | Out of scope |
 |---|---|
-| `contracts/approval-vault`, `contracts/invoice-registry`, `packages/common` | The Stellar network, Soroban host, or `soroban-sdk` itself (report upstream to Stellar) |
+| `contracts/approval-vault`, `contracts/invoice-registry`, `contracts/reputation-registry` (once built), `packages/common` | The Stellar network, Soroban host, or `soroban-sdk` itself (report upstream to Stellar) |
 | Deployment scripts and workflows in this repo | Backend and web repos (report in their own repositories) |
 | | Issues that require a malicious token chosen by the victim (documented in the threat model) |
