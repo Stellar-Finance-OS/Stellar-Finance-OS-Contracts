@@ -104,7 +104,31 @@ INV $REG client pay --payer client --business acme --id $ID --amount 30000000   
 INV $REG acme void --business acme --id $ID                      # #4 NotOpen
 ```
 
-## 6. Check events
+## 6. Reputation: attest → get → revoke → rotate the issuer
+
+```bash
+REP=reputation-registry
+EVIDENCE=$(printf 'on-time-report-2026-11' | sha256sum | cut -d' ' -f1)
+YEAR=$(( $(date +%s) + 365 * 86400 ))
+
+INV $REP issuer attest --subject acme --badge on_time --level 2 --expires_at $YEAR --evidence_hash $EVIDENCE
+INV $REP client get --subject acme --badge on_time       # level 2, expired false
+INV $REP client badges --subject acme                    # ["on_time"]
+INV $REP issuer attest --subject acme --badge on_time --level 4 --expires_at $YEAR --evidence_hash $EVIDENCE  # #2 InvalidLevel
+INV $REP issuer attest --subject acme --badge vip --level 1 --expires_at $YEAR --evidence_hash $EVIDENCE      # #4 UnknownBadge
+INV $REP acme attest --subject acme --badge books --level 3 --expires_at $YEAR --evidence_hash $EVIDENCE      # auth failure: acme isn't the issuer
+INV $REP issuer revoke --subject acme --badge on_time
+INV $REP client get --subject acme --badge on_time       # null
+INV $REP issuer revoke --subject acme --badge on_time    # #5 BadgeNotFound
+
+# Two-step issuer rotation: nothing changes until the new issuer accepts.
+INV $REP issuer propose_issuer --new_issuer alice
+INV $REP bob accept_issuer --new_issuer bob              # #7 NoPendingIssuer
+INV $REP alice accept_issuer --new_issuer alice
+INV $REP client issuer                                   # alice
+```
+
+## 7. Check events
 
 ```bash
 stellar events --network testnet --start-ledger <ledger from step 1> \
@@ -114,7 +138,11 @@ stellar events --network testnet --start-ledger <ledger from step 1> \
 You should see `registered`, two `paid` events (`total_paid` 20000000, then
 50000000), with topics matching [`docs/events.md`](events.md).
 
-## 7. Clean up
+For the reputation registry, use `--id $(jq -r .reputationRegistry deployments/testnet.json)`.
+You should see `attested`, `revoked` (both with `acme`'s address as topic 1)
+and one `issuer_changed` with only the event name as topic.
+
+## 8. Clean up
 
 Nothing to clean up on-chain. Testnet resets on its own. Keep the
 `stellar keys` identities out of git; `.gitignore` already excludes `.stellar/`.
