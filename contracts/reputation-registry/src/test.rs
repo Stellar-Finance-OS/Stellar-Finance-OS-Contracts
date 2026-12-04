@@ -369,6 +369,15 @@ fn badge_ids_are_independent() {
     assert_eq!(s.registry.get(&subject, &types::BADGE_PAYEE), None);
 }
 
+#[test]
+fn get_requires_no_auth() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.registry.get(&subject, &types::BADGE_ON_TIME);
+    assert!(s.env.auths().is_empty());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
