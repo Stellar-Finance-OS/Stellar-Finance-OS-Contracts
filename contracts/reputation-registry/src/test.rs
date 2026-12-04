@@ -248,6 +248,16 @@ fn attest_accepts_expiry_one_second_ahead() {
     );
 }
 
+#[test]
+fn attest_rejects_unknown_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let fake = Symbol::new(&s.env, "vip");
+    let res = s.try_attest(&s.issuer, &subject, &fake, 1, START + YEAR);
+    assert_eq!(res, Err(Some(Error::UnknownBadge)));
+    assert_eq!(s.registry.get(&subject, &fake), None);
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
