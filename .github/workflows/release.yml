@@ -1,6 +1,6 @@
 name: Release
 
-# On a semver tag (v1.2.3), build both contracts with the pinned Stellar CLI
+# On a semver tag (v1.2.3), build every contract with the pinned Stellar CLI
 # and publish the Wasm plus SHA-256 checksums as a GitHub release. The
 # checksums are what an auditor or deployer compares against on-chain hashes.
 
