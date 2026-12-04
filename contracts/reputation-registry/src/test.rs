@@ -381,6 +381,15 @@ fn get_requires_no_auth() {
     assert!(s.env.auths().is_empty());
 }
 
+// ---------------------------------------------------------------- badges
+
+#[test]
+fn badges_empty_for_new_subject() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    assert!(s.registry.badges(&subject).is_empty());
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
