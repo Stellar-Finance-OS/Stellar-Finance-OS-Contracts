@@ -36,6 +36,15 @@ impl ReputationRegistry {
         storage::get_issuer(&env)
     }
 
+    /// Step 1 of an issuer rotation: the current issuer names its successor.
+    /// Nothing changes until `new_issuer` calls `accept_issuer`, so a typo
+    /// can't lock the registry. Proposing again replaces the earlier proposal.
+    pub fn propose_issuer(env: Env, new_issuer: Address) {
+        storage::get_issuer(&env).require_auth();
+        storage::bump_instance(&env);
+        storage::set_pending_issuer(&env, &new_issuer);
+    }
+
     /// Create or replace `subject`'s `badge`. Only the issuer can call this.
     ///
     /// `badge` must be a known badge id, `level` within 1–3 and `expires_at`

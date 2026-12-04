@@ -2,6 +2,8 @@
 //!
 //! Layout:
 //! * `Issuer` → **instance** storage: the only address allowed to write.
+//! * `PendingIssuer` → **instance** storage: set by `propose_issuer`, cleared
+//!   by `accept_issuer`.
 //! * `Attestation(subject, badge)` → **persistent** storage, one [`Record`]
 //!   per badge a subject holds.
 //! * `Badges(subject)` → **persistent** storage: the badge ids the subject
@@ -22,6 +24,7 @@ use crate::types::Record;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Issuer,
+    PendingIssuer,
     Attestation(Address, Symbol),
     Badges(Address),
 }
@@ -39,6 +42,12 @@ pub fn get_issuer(env: &Env) -> Address {
 
 pub fn set_issuer(env: &Env, issuer: &Address) {
     env.storage().instance().set(&DataKey::Issuer, issuer);
+}
+
+pub fn set_pending_issuer(env: &Env, new_issuer: &Address) {
+    env.storage()
+        .instance()
+        .set(&DataKey::PendingIssuer, new_issuer);
 }
 
 pub fn get_record(env: &Env, subject: &Address, badge: &Symbol) -> Option<Record> {
