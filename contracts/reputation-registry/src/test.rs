@@ -481,6 +481,28 @@ fn revoke_removes_badge() {
     assert!(s.registry.badges(&subject).is_empty());
 }
 
+#[test]
+fn revoke_emits_revoked_event() {
+    use soroban_sdk::{testutils::Events as _, Event as _};
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_PAYEE, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_PAYEE)
+        .unwrap();
+    let expected = crate::events::Revoked {
+        subject: subject.clone(),
+        badge: types::BADGE_PAYEE,
+    };
+    assert_eq!(
+        s.env
+            .events()
+            .all()
+            .filter_by_contract(&s.registry_id)
+            .events(),
+        [expected.to_xdr(&s.env, &s.registry_id)]
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
