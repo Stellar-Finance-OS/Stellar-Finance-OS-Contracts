@@ -352,3 +352,53 @@ which is the exact risk the multisig recommendation exists to avoid.
 - If any entry is invalid, no state changes and no events are emitted.
 - The single `attest` / `revoke` entrypoints keep their signatures and behaviour (additive, non-breaking change).
 - A full batch fits within the cost budget from issue 4.
+
+---
+
+## 7. Versioned TypeScript bindings package with a CI drift check
+
+**Labels:** `bindings` `ci` `integration` · **Priority:** 🟠 Medium · **Size:** M
+
+### Problem
+
+The backend (`Stellar-Finance-OS-API`, `packages/stellar`) and the app
+(`Stellar-Finance-OS-App`, `packages/wallet`) are meant to call the contracts
+through generated TypeScript clients (README §7). But `bindings/` holds only a
+README. The clients are generated only inside the testnet deploy workflow,
+which hasn't been run yet (milestone 7). So:
+
+- there's no versioned package that the other repos can pin;
+- nothing checks that the bindings match the current contract interface, so a
+  renamed argument or a new error code can break integrations silently;
+- contract ids live in `deployments/<network>.json`, separately from the
+  clients that need them.
+
+### Proposed solution
+
+- Generate bindings for all three contracts in CI from the built Wasm
+  (`./scripts/bindings.sh`), and commit them.
+- Add a CI job that rebuilds the Wasm, regenerates the bindings and runs
+  `git diff --exit-code bindings/`. A PR that changes a contract interface
+  without regenerating bindings fails.
+- On a `vX.Y.Z` tag, the release workflow builds and publishes one package per
+  contract (or a single scoped package) to GitHub Packages, versioned to match
+  the workspace version. Each package includes a small `networks.ts` generated
+  from `deployments/*.json`.
+- Document how the API and App repos install, pin and upgrade the packages.
+
+### Tasks
+
+- [ ] Make `scripts/bindings.sh` deterministic: pinned CLI version, stable output, no timestamps
+- [ ] Commit the generated `bindings/approval-vault`, `bindings/invoice-registry`, `bindings/reputation-registry`
+- [ ] Add a `bindings` job to `ci.yml` (Wasm build → regenerate → `git diff --exit-code`)
+- [ ] Release workflow: `npm ci && npm run build && npm publish` per package, using `GITHUB_TOKEN` with `packages: write`
+- [ ] Generate `networks.ts` (contract ids per network) from `deployments/*.json`
+- [ ] Update `bindings/README.md` with install and usage examples (calling `get_policy`, `pay`, `get`)
+- [ ] Update README §7 and §8, and `CONTRIBUTING.md` ("regenerate bindings when the interface changes")
+
+### Acceptance criteria
+
+- `bindings/` contains generated clients for all three contracts, and CI fails if they're out of date with the contract code.
+- Tagging a release publishes packages whose version equals the tag, and whose contract ids match `deployments/<network>.json` at that tag.
+- A short example in `bindings/README.md` type-checks against the published package.
+- No secrets are committed. Publishing uses only the workflow's scoped token.
