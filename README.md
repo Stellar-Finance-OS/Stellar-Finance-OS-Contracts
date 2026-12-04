@@ -40,6 +40,10 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 7. [Using this repo from the backend and web](#7-using-this-repo-from-the-backend-and-web)
 8. [Development](#8-development)
 9. [Project status](#9-project-status)
+10. [Contract (planned): `reputation-registry`](#10-contract-planned-reputation-registry)
+11. [Contributing](#11-contributing)
+12. [Repository standards](#12-repository-standards)
+13. [License](#license)
 
 ---
 
