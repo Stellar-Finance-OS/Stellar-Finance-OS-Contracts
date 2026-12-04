@@ -4,8 +4,9 @@
 //! **Changing any of these shapes is a breaking change**: update README §10
 //! and bump the major version.
 //!
-//! Topic layout: `[<event_name>, subject]`. The event name is the struct name
-//! in snake_case.
+//! Topic layout: `[<event_name>, subject]`, except `issuer_changed`, which has
+//! no subject and so only `[issuer_changed]`. The event name is the struct
+//! name in snake_case.
 
 use soroban_sdk::{contractevent, Address, BytesN, Symbol};
 
@@ -29,4 +30,13 @@ pub struct Revoked {
     #[topic]
     pub subject: Address,
     pub badge: Symbol,
+}
+
+/// The issuer rotation finished. This event has no subject, so its only topic
+/// is the event name; both issuers are in the data.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IssuerChanged {
+    pub old_issuer: Address,
+    pub new_issuer: Address,
 }
