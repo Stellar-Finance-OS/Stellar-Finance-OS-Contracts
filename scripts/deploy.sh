@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Deploy both contracts and write deployments/<network>.json.
+# Deploy all contracts and write deployments/<network>.json.
 #
 # Usage:
 #   STELLAR_ACCOUNT=finance-os-deployer \
 #   VAULT_APPROVERS='["G...","G..."]' VAULT_THRESHOLD=2 \
+#   REPUTATION_ISSUER=G... \
 #   ./scripts/deploy.sh testnet
+#
+# REPUTATION_ISSUER is the reputation-registry's issuer (README §10): the only
+# address that can attest or revoke badges. Use a multisig account.
 #
 # STELLAR_ACCOUNT is read by the stellar CLI itself (as --source-account). It
 # can be a `stellar keys` identity name or, in CI, a secret key from a
@@ -34,6 +38,7 @@ esac
 export STELLAR_ACCOUNT
 : "${VAULT_APPROVERS:?set VAULT_APPROVERS to a JSON array of approver addresses}"
 : "${VAULT_THRESHOLD:?set VAULT_THRESHOLD}"
+: "${REPUTATION_ISSUER:?set REPUTATION_ISSUER to the reputation-registry issuer address}"
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
 
 # Fail fast on bad constructor input, before spending fees on uploads.
@@ -50,6 +55,10 @@ if [[ $(jq '(map(.) | unique | length)' <<<"$VAULT_APPROVERS") != "$APPROVER_COU
 fi
 if ! [[ "$VAULT_THRESHOLD" =~ ^[0-9]+$ ]] || (( VAULT_THRESHOLD < 1 || VAULT_THRESHOLD > APPROVER_COUNT )); then
   echo "VAULT_THRESHOLD must be between 1 and $APPROVER_COUNT" >&2
+  exit 1
+fi
+if ! [[ "$REPUTATION_ISSUER" =~ ^[GC][A-Z2-7]{55}$ ]]; then
+  echo "REPUTATION_ISSUER must be a G... or C... address" >&2
   exit 1
 fi
 
