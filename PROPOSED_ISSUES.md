@@ -99,3 +99,54 @@ window to notice and react.
 - `execution_delay = 0` passes the existing vault test suite unchanged, apart from new event fields.
 - A policy proposal that lowers `execution_delay` can't be applied before the *old* delay has passed.
 - `./scripts/check.sh` passes, and coverage of `approval-vault/src/lib.rs` stays at 100% lines.
+
+---
+
+## 2. Constructor-fixed token allow-list
+
+**Labels:** `invoice-registry` `approval-vault` `security` `breaking-change` · **Priority:** 🔴 High · **Size:** M
+
+### Problem
+
+Both token-handling contracts accept **any** token contract. The only check is
+`require_token`, which calls `decimals()` (`invoice-registry/src/lib.rs` and
+`approval-vault/src/lib.rs`). A malicious contract that answers `decimals()`
+passes. That contract can then make our registry emit a perfectly shaped `paid`
+event, from *our* contract id, for a "payment" in a worthless token. The same
+goes for `deposited` in the vault.
+
+Today the whole defence is "the indexer must allow-list tokens" (README §5
+limitation 1, threat model R8 / V15). That's a rule every consumer must
+remember, and the public can't check it by looking at the chain.
+
+### Proposed solution
+
+- **invoice-registry:** add `__constructor(allowed_tokens: Vec<Address>)`,
+  bounded (e.g. ≤ 10 tokens, no duplicates), stored in instance storage and
+  **immutable** (the registry has no admin, by design). An empty list keeps
+  today's "any token" behaviour for test deployments. `register` fails with a
+  new error `TokenNotAllowed` (12) when the list is non-empty and `token` isn't
+  in it.
+- **approval-vault:** add `allowed_tokens` to `Policy`, so the list is changed
+  through the existing M-of-N policy flow. `deposit` and `propose` fail with
+  `TokenNotAllowed` (17, or the next free code) for other tokens.
+- New views: `allowed_tokens()` on both contracts.
+- `deploy.sh` and the deploy workflow take the allow-list, e.g. the testnet
+  USDC SAC id from `stellar contract id asset --asset USDC:<issuer>`.
+
+### Tasks
+
+- [ ] Registry constructor, storage key, view, and the check in `register`
+- [ ] Vault `Policy.allowed_tokens`, validation (bound, no duplicates), checks in `deposit` / `propose`
+- [ ] Append the error codes; update README §3 / §4 error tables
+- [ ] Tests: allowed token works; disallowed token rejected in `register`, `deposit`, `propose`; empty list allows any token; duplicate or oversized list rejected at construction / policy proposal; policy update can add and remove tokens; a proposal for a token later removed from the list can't `execute`
+- [ ] Constructor-error tests use `#[should_panic(expected = "Error(Contract, #N)")]`
+- [ ] Update `deploy.sh` (`REGISTRY_ALLOWED_TOKENS`, `VAULT_ALLOWED_TOKENS`), `deploy-testnet.yml`, `docs/testnet-runbook.md`
+- [ ] Update `docs/threat-model.md` (R8, V10, V15 become mitigated on-chain), README §5 limitation 1, `CHANGELOG.md`
+
+### Acceptance criteria
+
+- With a non-empty allow-list, no `registered`, `paid` or `deposited` event can ever name a token outside it. A property test generates random token addresses to prove this.
+- `allowed_tokens()` returns exactly the configured list. On the registry it can't be changed after deployment.
+- The vault's list can only change through `propose_policy_update` → `update_policy` with threshold approvals.
+- The existing tests pass with an empty allow-list, or are updated to configure the test SAC.
