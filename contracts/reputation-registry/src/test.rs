@@ -592,6 +592,17 @@ fn revoke_leaves_other_subjects_alone() {
     assert_eq!(s.registry.badges(&b).len(), 1);
 }
 
+#[test]
+fn revoke_works_on_expired_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.set_time(START + 2 * YEAR);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
