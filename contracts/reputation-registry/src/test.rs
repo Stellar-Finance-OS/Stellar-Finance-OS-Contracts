@@ -662,6 +662,23 @@ fn attest_requires_exactly_the_issuer_auth() {
     );
 }
 
+#[test]
+fn revoke_requires_exactly_the_issuer_auth() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    let args = (subject.clone(), types::BADGE_ON_TIME).into_val(&s.env);
+    assert_eq!(
+        s.env.auths(),
+        std::vec![(
+            s.issuer.clone(),
+            contract_call(&s.env, &s.registry_id, "revoke", args)
+        )]
+    );
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
