@@ -521,3 +521,66 @@ with `stellar contract restore`". In practice that leaves several gaps:
 - Each contract has at least one test that shows and pins the behaviour on an archived entry.
 - `restore.sh` refuses `mainnet` unless `FINANCE_OS_MAINNET_AUDITED=yes` is set, matching `deploy.sh`.
 - README §5 limitation 4 links to the new docs.
+
+---
+
+## 10. Approver-gated upgrade path (ADR first)
+
+**Labels:** `architecture` `approval-vault` `security` `breaking-change` · **Priority:** 🟡 Planned · **Size:** L
+
+### Problem
+
+All three contracts are deliberately **not upgradeable** in v1 (README §5;
+`docs/threat-model.md` residual risk 5: "Bugs require redeploying and migrating
+funds through a normal proposal"). That's a sound default for unaudited code,
+but redeploying has costs that grow with every pilot user:
+
+- **Vault:** funds must be moved with a normal M-of-N payout, and every pending
+  proposal is lost.
+- **Invoice registry:** open and partially paid invoices can't be moved. Clients
+  holding the old contract id keep paying the old contract.
+- **Reputation registry:** the whole public badge history is lost, and every
+  trust profile pointing at the old id breaks.
+
+`CONTRIBUTING.md` already says an upgrade path must be "approver-gated and
+reviewed". This issue is that design work.
+
+### Proposed solution
+
+**Step 1 — Architecture Decision Record.** Write `docs/adr/0001-upgrades.md`
+comparing:
+
+1. Stay immutable, with a documented migration playbook per contract.
+2. **Vault-only upgrades:** `propose_upgrade(new_wasm_hash, expires_at)` →
+   approvals → `upgrade(id)`, which calls
+   `env.deployer().update_current_contract_wasm(...)`. It uses the same
+   M-of-N rules and the **timelock from issue 1**, plus an `upgraded
+   { old_wasm_hash, new_wasm_hash }` event.
+3. **Registry upgrades** controlled by a designated upgrade authority (for
+   example the vault, which would need a generic "call contract" proposal
+   type, or a separate multisig account). This includes the trade-off that
+   an upgradeable registry is a trust downgrade for clients and badge
+   verifiers.
+
+The ADR must also cover storage-layout versioning (a `Version` instance key
+and a `migrate` step), how upgrades show up for the indexer, and how
+`docs/verifying-builds.md` proves what code is running after an upgrade.
+
+**Step 2 — Implementation**, only after the ADR is reviewed and merged,
+starting with the vault.
+
+### Tasks
+
+- [ ] Write `docs/adr/0001-upgrades.md` (context, options, decision, consequences, threat-model impact)
+- [ ] Get review from the CODEOWNERS before writing any code
+- [ ] Implement the chosen option for the vault: a new proposal kind sharing the id sequence, approvals re-filtered against the current policy, timelock, `upgraded` event, new error codes appended
+- [ ] Tests: upgrade to a test Wasm preserves the policy, proposals and balances; a non-approver can't propose; below-threshold and timelocked upgrades fail; expired upgrade proposals fail; the event matches docs; exact auth trees
+- [ ] `scripts/verify-deployment.sh` and `docs/verifying-builds.md`: verify the *current* Wasm hash after an upgrade, and record upgrades in `deployments/<network>.json`
+- [ ] Update README §3 and §5 ("Not upgradeable in v1" becomes the new policy), `docs/threat-model.md` (new asset: upgrade authority), `SECURITY.md`, `CHANGELOG.md` (major bump)
+
+### Acceptance criteria
+
+- The ADR is merged before implementation starts, and records the decision for **each** contract, including "stays immutable" where that is the choice.
+- If upgrades are implemented: no Wasm change is possible without `threshold` current-approver approvals **and** the elapsed timelock, and every upgrade emits an event with both Wasm hashes.
+- An upgrade test shows that existing state survives and that the new code runs.
+- `verify-deployment.sh` reports the live Wasm hash correctly after an upgrade.
