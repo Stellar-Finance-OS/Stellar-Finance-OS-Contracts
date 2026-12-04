@@ -19,6 +19,7 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 
 | Item | Closed by |
 |---|---|
+| RR-9: `revoke(subject, badge)` | `feat/readme-restructure` |
 | RR-8: `badges(subject)`, bounded at 16 ids (`TooManyBadges`) | `feat/readme-restructure` |
 | RR-5: `__constructor(issuer)` and `issuer()` | `feat/readme-restructure` |
 | RR-7: `get(subject, badge)` with `expired: bool` | `feat/readme-restructure` |
