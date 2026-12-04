@@ -7,6 +7,9 @@
 
 pub mod types;
 
+#[cfg(test)]
+mod test;
+
 use soroban_sdk::{contract, contractimpl};
 
 #[contract]
