@@ -143,3 +143,73 @@ fn attestation_expires_at_expires_at_not_after() {
     assert_eq!(v.expires_at, 200);
     assert_eq!(v.evidence_hash, record.evidence_hash);
 }
+
+// ---------------------------------------------------------------- docs/events.md
+
+#[test]
+fn event_topic_xdr_matches_docs() {
+    use crate::events;
+    use soroban_sdk::{
+        xdr::{ContractEventBody, Limits, ScVal, WriteXdr},
+        Event as _,
+    };
+    let env = Env::default();
+    let contract = Address::generate(&env);
+    let a = Address::generate(&env);
+    let b = Address::generate(&env);
+    let hash = BytesN::from_array(&env, &[1; 32]);
+    // (event, topic 0 as base64 XDR, has a subject topic)
+    let cases: std::vec::Vec<(soroban_sdk::xdr::ContractEvent, &str, bool)> = std::vec![
+        (
+            events::Attested {
+                subject: a.clone(),
+                badge: types::BADGE_ON_TIME,
+                level: 1,
+                issued_at: 1,
+                expires_at: 2,
+                evidence_hash: hash.clone(),
+            }
+            .to_xdr(&env, &contract),
+            "AAAADwAAAAhhdHRlc3RlZA==",
+            true,
+        ),
+        (
+            events::Revoked {
+                subject: a.clone(),
+                badge: types::BADGE_ON_TIME,
+            }
+            .to_xdr(&env, &contract),
+            "AAAADwAAAAdyZXZva2VkAA==",
+            true,
+        ),
+        (
+            events::IssuerChanged {
+                old_issuer: a.clone(),
+                new_issuer: b.clone(),
+            }
+            .to_xdr(&env, &contract),
+            "AAAADwAAAA5pc3N1ZXJfY2hhbmdlZAAA",
+            false,
+        ),
+    ];
+    for (ev, expected, has_subject) in cases {
+        let ContractEventBody::V0(body) = ev.body;
+        assert_eq!(
+            body.topics[0].to_xdr_base64(Limits::none()).unwrap(),
+            expected
+        );
+        if has_subject {
+            assert_eq!(body.topics.len(), 2);
+            assert!(matches!(body.topics[1], ScVal::Address(_)));
+        } else {
+            assert_eq!(body.topics.len(), 1);
+        }
+        let ScVal::Map(Some(map)) = body.data else {
+            panic!("data is not a map")
+        };
+        let keys: std::vec::Vec<_> = map.iter().map(|e| e.key.clone()).collect();
+        let mut sorted = keys.clone();
+        sorted.sort();
+        assert_eq!(keys, sorted);
+    }
+}

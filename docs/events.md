@@ -2,7 +2,7 @@
 
 The backend indexer mirrors contract state by reading events from Stellar RPC
 `getEvents`. This page describes exactly what each event looks like on the wire.
-The README tables (§3, §4) are the canonical list. **Any change here is a
+The README tables (§3, §4, §10) are the canonical list. **Any change here is a
 breaking change and needs a major version bump.**
 
 ## Shape
@@ -13,6 +13,8 @@ Every event is a Soroban contract event with:
   - vault: `<id>` is `U64(proposal_id)`, except `deposited`, where it is
     `Address(token)` (deposits have no proposal id)
   - registry: `<id>` is `Bytes(32)` (the invoice id hash)
+  - reputation: `<id>` is `Address(subject)`, except `issuer_changed`, which
+    has **one** topic (`[Symbol(issuer_changed)]`) because it has no subject
 - **data**: an `ScMap` keyed by `Symbol(<field name>)`, holding the remaining
   fields in alphabetical key order. `voided` has no data fields and carries an
   empty map.
@@ -39,6 +41,9 @@ position to match all ids.
 | invoice-registry | `paid` | `AAAADwAAAARwYWlk` |
 | invoice-registry | `voided` | `AAAADwAAAAZ2b2lkZWQAAA==` |
 | invoice-registry | `closed` | `AAAADwAAAAZjbG9zZWQAAA==` |
+| reputation-registry | `attested` | `AAAADwAAAAhhdHRlc3RlZA==` |
+| reputation-registry | `revoked` | `AAAADwAAAAdyZXZva2VkAA==` |
+| reputation-registry | `issuer_changed` | `AAAADwAAAA5pc3N1ZXJfY2hhbmdlZAAA` |
 
 These values are checked by tests (`event_topic_xdr_matches_docs` in each
 contract), so this table can't silently drift from the code.
@@ -86,6 +91,14 @@ contract), so this table can't silently drift from the code.
 | `voided` | `business` (Address) |
 | `closed` | `business` (Address), `outstanding` (I128), `paid` (I128) |
 
+### reputation-registry
+
+| Event | Fields (ScVal type) |
+|---|---|
+| `attested` | `badge` (Symbol), `evidence_hash` (Bytes(32)), `expires_at` (U64), `issued_at` (U64), `level` (U32). Topic 1 is `subject` (Address) |
+| `revoked` | `badge` (Symbol). Topic 1 is `subject` (Address) |
+| `issuer_changed` | `new_issuer` (Address), `old_issuer` (Address). No topic 1 |
+
 ## Mirroring rules
 
 **Vault proposals**
@@ -114,6 +127,16 @@ contract), so this table can't silently drift from the code.
 - `voided`: look up `(business, id)` and mark Void.
 - `closed`: look up `(business, id)` and mark Closed (terminal). `paid` is final and `outstanding == amount - paid`; no further `paid` events will occur.
 
+**Reputation badges**
+
+- A badge is identified by `(subject, badge)`. A subject holds at most one
+  attestation per badge id.
+- `attested`: create or **replace** the record with `level`, `issued_at`,
+  `expires_at` and `evidence_hash`. A re-attestation overwrites the old one.
+- `revoked`: delete the `(subject, badge)` record.
+- `issuer_changed`: from this event on, only `attested` / `revoked` events
+  signed by `new_issuer` exist; earlier attestations stay valid.
+
 **Trust**
 
 - Only act on events whose contract id matches `deployments/<network>.json`.
@@ -122,6 +145,8 @@ contract), so this table can't silently drift from the code.
 
 **Expiry has no event.** A Pending proposal whose `expires_at` has passed is
 effectively dead. Derive that from `expires_at` and the ledger close time.
+The same holds for badges: an attestation is expired once the ledger time is
+`>= expires_at`, with no event.
 
 ## Migration notes
 
