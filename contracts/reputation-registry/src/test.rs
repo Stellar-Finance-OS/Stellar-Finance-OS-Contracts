@@ -528,6 +528,16 @@ fn revoke_rejects_subject_as_signer() {
     assert!(s.registry.get(&subject, &types::BADGE_ON_TIME).is_some());
 }
 
+#[test]
+fn revoke_rejects_missing_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    assert_eq!(
+        s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME),
+        Err(Some(Error::BadgeNotFound))
+    );
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
