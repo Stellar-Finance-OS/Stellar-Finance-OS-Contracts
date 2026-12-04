@@ -465,3 +465,59 @@ increases equal the sum of `paid`, terminal states are final, and
 - Each listed invariant is asserted after **every** operation, not only at the end.
 - The threat model references the new properties next to the threats they cover.
 - CI time for the `check` job increases by no more than ~30 s.
+
+---
+
+## 9. TTL archival: restore tooling, docs and tests
+
+**Labels:** `ops` `docs` `testing` `all-contracts` · **Priority:** 🟠 Medium · **Size:** S–M
+
+### Problem
+
+Every proposal, invoice, attestation and badge index lives in **persistent**
+storage with a 30-day TTL that is extended only when someone touches the
+entry (`packages/common/src/ttl.rs`). Long-lived but quiet records are
+normal for this product: an invoice with 60-day terms, a pending payout
+nobody has approved yet, or a level-3 badge valid for a year. These can and
+will be **archived**. README §5 limitation 4 says only "they can be restored
+with `stellar contract restore`". In practice that leaves several gaps:
+
+- there's no script or documented ledger key for any entry, and building the
+  key XDR for `Invoice(Address, BytesN<32>)` or `Attestation(Address, Symbol)`
+  by hand is error-prone;
+- there's no test showing what happens when a contract call touches an
+  archived entry, so the backend can't tell "archived" from "not found";
+- nothing proactively extends records the business still cares about;
+- for badges, archival matters: `get` on an archived attestation can't answer
+  at all, even though the badge might be valid.
+
+### Proposed solution
+
+- `docs/ttl.md`: per contract, every `DataKey` variant (vault: `Policy`,
+  `NextProposalId`, `Proposal(u64)`, `PolicyProposal(u64)`; registry:
+  `Invoice(Address, BytesN<32>)`; reputation: `Issuer`, `PendingIssuer`,
+  `Attestation(Address, Symbol)`, `Badges(Address)`). Say which storage type
+  each uses, when it's extended, and how to build its key.
+- `scripts/restore.sh <network> <contract> <key-kind> <args…>` builds the key
+  and runs `stellar contract restore`. `scripts/extend.sh` does the same with
+  `stellar contract extend`, for keeping known long-lived records warm.
+- Tests that move the ledger past an entry's TTL and assert the observable
+  behaviour, so the indexer and backend can handle it.
+- Guidance for the backend: before acting on a proposal or invoice idle for
+  ~25 days, or on a badge before showing it publicly, extend or restore it.
+
+### Tasks
+
+- [ ] `docs/ttl.md` covering every key, its storage type and TTL rule, with a worked restore example per contract
+- [ ] `scripts/restore.sh` and `scripts/extend.sh`, validating input like `deploy.sh` does; dry-run by default
+- [ ] Tests per contract: after the TTL has passed, operations on the archived entry fail in a documented way; the instance stays live as long as entrypoints are called
+- [ ] Add a "Restoring archived entries" step to `docs/testnet-runbook.md`
+- [ ] Update README §5 limitation 4 to link to `docs/ttl.md`; add the TTL mirroring guidance to `docs/events.md`
+- [ ] Decide and document whether a permissionless `extend` entrypoint is needed (it isn't strictly needed: anyone can submit an extend-TTL operation)
+
+### Acceptance criteria
+
+- Someone following `docs/ttl.md` can restore an archived invoice, proposal and attestation on testnet using only the scripts in this repo.
+- Each contract has at least one test that shows and pins the behaviour on an archived entry.
+- `restore.sh` refuses `mainnet` unless `FINANCE_OS_MAINNET_AUDITED=yes` is set, matching `deploy.sh`.
+- README §5 limitation 4 links to the new docs.
