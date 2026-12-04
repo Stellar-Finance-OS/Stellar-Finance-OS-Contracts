@@ -337,7 +337,7 @@ These are acceptance criteria for every change, not suggestions:
 - Every state-changing function calls `require_auth()` on the right address.
 - Checked arithmetic everywhere, and `amount <= 0` is rejected. *Enforced by workspace clippy lints (`arithmetic_side_effects`, `cast_possible_truncation`, `unwrap_used`, `panic`).*
 - No re-entrancy assumptions: state is written **before** calling the token contract.
-- Persistent entries (proposals, invoices) get their TTL extended on every read and write so they aren't archived while in use. The strategy is documented in each `storage.rs` and in `packages/common/src/ttl.rs`.
+- Persistent entries (proposals, invoices, attestations) get their TTL extended on every read and write so they aren't archived while in use. The strategy is documented in each `storage.rs` and in `packages/common/src/ttl.rs`.
 - Explicit `#[contracterror]` enums only. No `panic!` with strings.
 - A test for every failure path: wrong signer, double approval, expired proposal, threshold not met, overpayment, void-after-payment, unknown token.
 - **No mainnet deployment without an external audit.** Stellar runs an audit programme for ecosystem projects; check current eligibility when applying.
