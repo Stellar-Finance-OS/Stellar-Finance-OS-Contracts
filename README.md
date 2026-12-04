@@ -378,12 +378,13 @@ stellar keys generate deployer --network testnet --fund     # once; never commit
 STELLAR_ACCOUNT=deployer \
 VAULT_APPROVERS='["GABC…","GDEF…"]' \
 VAULT_THRESHOLD=2 \
+REPUTATION_ISSUER=GXYZ… \
 ./scripts/deploy.sh testnet
 
 ./scripts/bindings.sh                                        # regenerate TS clients
 ```
 
-`deploy.sh` validates the approver list and threshold before spending fees, uploads both Wasm files, deploys, and writes `deployments/testnet.json`. The file format is described in [`deployments/README.md`](deployments/README.md).
+`deploy.sh` validates the approver list, threshold and issuer before spending fees, uploads all three Wasm files, deploys, and writes `deployments/testnet.json`. The file format is described in [`deployments/README.md`](deployments/README.md).
 
 For a full hands-on walkthrough of every flow on testnet, see [`docs/testnet-runbook.md`](docs/testnet-runbook.md). To prove a deployed contract was built from a given commit, see [`docs/verifying-builds.md`](docs/verifying-builds.md).
 
