@@ -92,15 +92,15 @@ REPUTATION_ID=$(stellar contract deploy --wasm-hash "$REPUTATION_HASH" "${NET_AR
 OUT="deployments/$NETWORK.json"
 jq -n \
   --arg network "$NETWORK" \
-  --arg vault "$VAULT_ID" --arg registry "$REGISTRY_ID" \
-  --arg vaultHash "$VAULT_HASH" --arg registryHash "$REGISTRY_HASH" \
+  --arg vault "$VAULT_ID" --arg registry "$REGISTRY_ID" --arg reputation "$REPUTATION_ID" \
+  --arg vaultHash "$VAULT_HASH" --arg registryHash "$REGISTRY_HASH" --arg reputationHash "$REPUTATION_HASH" \
   --arg version "$(git describe --tags --always --dirty 2>/dev/null || echo unknown)" \
   --arg sourceRev "$(git rev-parse HEAD 2>/dev/null || echo unknown)" \
   --arg cliVersion "$(stellar --version | head -n1)" \
   --arg deployedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   '{network: $network, version: $version, sourceRev: $sourceRev, cliVersion: $cliVersion, deployedAt: $deployedAt,
-    approvalVault: $vault, invoiceRegistry: $registry,
-    wasmHash: {approvalVault: $vaultHash, invoiceRegistry: $registryHash}}' > "$OUT"
+    approvalVault: $vault, invoiceRegistry: $registry, reputationRegistry: $reputation,
+    wasmHash: {approvalVault: $vaultHash, invoiceRegistry: $registryHash, reputationRegistry: $reputationHash}}' > "$OUT"
 
 echo "Wrote $OUT"
 cat "$OUT"
