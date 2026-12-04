@@ -175,6 +175,15 @@ fn attest_rejects_wrong_signer() {
     assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
 }
 
+#[test]
+fn attest_rejects_subject_self_attesting() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let res = s.try_attest(&subject, &subject, &types::BADGE_ON_TIME, 3, START + YEAR);
+    assert_eq!(res, Err(None));
+    assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
