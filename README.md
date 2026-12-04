@@ -3,6 +3,7 @@
 [![CI](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-Contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-Contracts/actions/workflows/ci.yml)
 ![soroban-sdk 29.0.1](https://img.shields.io/badge/soroban--sdk-29.0.1-blue)
 ![network: testnet only](https://img.shields.io/badge/network-testnet%20only-orange)
+![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, a treasury and invoicing platform for businesses on Stellar.
 
