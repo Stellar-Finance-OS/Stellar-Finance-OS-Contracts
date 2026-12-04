@@ -431,6 +431,28 @@ fn rejected_attest_does_not_touch_badge_index() {
     assert!(s.registry.badges(&subject).is_empty());
 }
 
+/// Only four badge ids exist today, so `attest` can't reach the cap; this
+/// exercises the guard directly so it holds if more ids are added later.
+#[test]
+fn badge_index_rejects_more_than_max_ids() {
+    let env = Env::default();
+    let mut badges = soroban_sdk::Vec::new(&env);
+    for i in 0..types::MAX_BADGES_PER_SUBJECT {
+        let id = Symbol::new(&env, &std::format!("b{i}"));
+        assert_eq!(crate::add_badge_id(&mut badges, &id), Ok(true));
+    }
+    assert_eq!(badges.len(), types::MAX_BADGES_PER_SUBJECT);
+    let extra = Symbol::new(&env, "extra");
+    assert_eq!(
+        crate::add_badge_id(&mut badges, &extra),
+        Err(Error::TooManyBadges)
+    );
+    // An id already held is still fine at the cap (re-attestation).
+    let held = Symbol::new(&env, "b0");
+    assert_eq!(crate::add_badge_id(&mut badges, &held), Ok(false));
+    assert_eq!(badges.len(), types::MAX_BADGES_PER_SUBJECT);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
