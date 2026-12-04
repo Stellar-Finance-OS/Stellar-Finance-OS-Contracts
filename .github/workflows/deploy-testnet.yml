@@ -70,6 +70,12 @@ jobs:
           REGISTRY=$(jq -r .invoiceRegistry deployments/testnet.json)
           stellar contract invoke --id "$VAULT" --source-account deployer --network testnet --send=no -- get_policy
           stellar contract info interface --id "$REGISTRY" --network testnet >/dev/null
+          REPUTATION=$(jq -r .reputationRegistry deployments/testnet.json)
+          issuer=$(stellar contract invoke --id "$REPUTATION" --source-account deployer --network testnet --send=no -- issuer | tr -d '"')
+          if [ "$issuer" != "${{ inputs.reputation_issuer }}" ]; then
+            echo "::error::reputation-registry issuer is $issuer, expected ${{ inputs.reputation_issuer }}"
+            exit 1
+          fi
 
       - name: Generate bindings
         env:
