@@ -285,6 +285,16 @@ fn attest_replaces_existing_badge() {
     assert_eq!(a.expires_at, START + 100 + YEAR);
 }
 
+// ---------------------------------------------------------------- get
+
+#[test]
+fn get_unknown_returns_none() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
+    assert_eq!(s.registry.get(&subject, &Symbol::new(&s.env, "vip")), None);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
