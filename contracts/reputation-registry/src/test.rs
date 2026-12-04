@@ -334,6 +334,18 @@ fn reattesting_an_expired_badge_renews_it() {
     );
 }
 
+#[test]
+fn subjects_are_independent() {
+    let s = Setup::new();
+    let a = Address::generate(&s.env);
+    let b = Address::generate(&s.env);
+    s.attest(&a, &types::BADGE_ON_TIME, 3);
+    assert_eq!(s.registry.get(&b, &types::BADGE_ON_TIME), None);
+    s.attest(&b, &types::BADGE_ON_TIME, 1);
+    assert_eq!(s.registry.get(&a, &types::BADGE_ON_TIME).unwrap().level, 3);
+    assert_eq!(s.registry.get(&b, &types::BADGE_ON_TIME).unwrap().level, 1);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
