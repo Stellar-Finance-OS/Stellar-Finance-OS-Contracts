@@ -91,6 +91,21 @@ impl Setup<'_> {
         }
     }
 
+    fn try_revoke(
+        &self,
+        signer: &Address,
+        subject: &Address,
+        badge: &Symbol,
+    ) -> Result<(), Option<Error>> {
+        let args = (subject.clone(), badge.clone()).into_val(&self.env);
+        auth(&self.env, signer, &self.registry_id, "revoke", args);
+        match self.registry.try_revoke(subject, badge) {
+            Ok(Ok(())) => Ok(()),
+            Err(Ok(e)) => Err(Some(e)),
+            _ => Err(None),
+        }
+    }
+
     /// Issuer attests `badge` at `level` for `subject`, valid for a year.
     fn attest(&self, subject: &Address, badge: &Symbol, level: u32) {
         self.try_attest(&self.issuer, subject, badge, level, self.now() + YEAR)
@@ -451,6 +466,19 @@ fn badge_index_rejects_more_than_max_ids() {
     let held = Symbol::new(&env, "b0");
     assert_eq!(crate::add_badge_id(&mut badges, &held), Ok(false));
     assert_eq!(badges.len(), types::MAX_BADGES_PER_SUBJECT);
+}
+
+// ---------------------------------------------------------------- revoke
+
+#[test]
+fn revoke_removes_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 2);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+    assert_eq!(s.registry.get(&subject, &types::BADGE_ON_TIME), None);
+    assert!(s.registry.badges(&subject).is_empty());
 }
 
 // ---------------------------------------------------------------- recorded auth trees
