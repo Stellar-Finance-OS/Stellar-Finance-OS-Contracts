@@ -56,6 +56,10 @@ impl Setup<'_> {
         self.env.ledger().timestamp()
     }
 
+    fn set_time(&self, t: u64) {
+        self.env.ledger().with_mut(|l| l.timestamp = t);
+    }
+
     fn try_attest(
         &self,
         signer: &Address,
@@ -266,6 +270,19 @@ fn attest_accepts_every_known_badge() {
         s.attest(&subject, &badge, 1);
         assert!(s.registry.get(&subject, &badge).is_some());
     }
+}
+
+#[test]
+fn attest_replaces_existing_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_VOLUME, 1);
+    s.set_time(START + 100);
+    s.attest(&subject, &types::BADGE_VOLUME, 3);
+    let a = s.registry.get(&subject, &types::BADGE_VOLUME).unwrap();
+    assert_eq!(a.level, 3);
+    assert_eq!(a.issued_at, START + 100);
+    assert_eq!(a.expires_at, START + 100 + YEAR);
 }
 
 // ---------------------------------------------------------------- storage TTL
