@@ -14,7 +14,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 |---|---|---|
 | RR-3 | `storage.rs`: issuer, pending issuer, attestations, per-subject badge index | Persistent entries get `ttl::extend_persistent` on every read and write |
 | RR-5 | `__constructor(issuer)` and `issuer()` | |
-| RR-7 | `get(subject, badge)` with `expired: bool` | Expired once `now >= expires_at`, like the vault |
 | RR-8 | `badges(subject)`, bounded at 16 ids (`TooManyBadges`) | |
 | RR-9 | `revoke(subject, badge)` | Failure paths: wrong signer, missing badge |
 | RR-10 | `propose_issuer` / `accept_issuer` two-step rotation | Failure path: accepting without a matching proposal |
