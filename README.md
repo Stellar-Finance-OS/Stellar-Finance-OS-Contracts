@@ -561,7 +561,7 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 | `CODE_OF_CONDUCT.md` | ✅ |
 | `CODEOWNERS` for `contracts/`, `.github/`, `scripts/deploy.sh` | ✅ |
 | Merge guard: reject conflict markers (`scripts/check-conflict-markers.sh`, run by `check.sh`) | ✅ |
-| `BACKLOG.md` (open) / `ISSUES.md` (done) | ⬜ |
+| `BACKLOG.md` (open) / `ISSUES.md` (done) | ✅ |
 
 ## License
 
