@@ -907,6 +907,16 @@ fn accept_issuer_requires_exactly_the_new_issuer_auth() {
     );
 }
 
+#[test]
+fn views_require_no_auth() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.registry.issuer();
+    assert!(s.env.auths().is_empty());
+    s.registry.badges(&subject);
+    assert!(s.env.auths().is_empty());
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
