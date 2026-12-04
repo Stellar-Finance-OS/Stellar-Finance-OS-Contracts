@@ -526,6 +526,18 @@ Everything in [§5](#5-security) applies, plus: a test for every failure path ab
 
 **Known limitation:** the registry proves *who* issued a badge, not that the issuer's rules were fair. That trust lives in the published badge rules and the issuer multisig.
 
+---
+
+## 11. Contributing
+
+This repo takes part in the **Stellar Wave** program on Drips: issues labelled `Stellar Wave` are open for contributors during each Wave. Full guide: [`CONTRIBUTING.md`](CONTRIBUTING.md), including what counts as a breaking change.
+
+### First 30 minutes
+
+1. Read this README, [`AGENTS.md`](AGENTS.md) and the [threat model](docs/threat-model.md).
+2. Install Rust (the toolchain is pinned in `rust-toolchain.toml`) and run `./scripts/check.sh` until it passes. You don't need the Stellar CLI for tests.
+3. Pick **one** issue from [`BACKLOG.md`](BACKLOG.md) (or a `good first issue` on GitHub) and comment on it before starting. The `reputation-registry` (§10) splits into well-scoped issues.
+
 ## License
 
 Apache-2.0
