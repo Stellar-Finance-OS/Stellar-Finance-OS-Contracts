@@ -538,6 +538,13 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 2. Install Rust (the toolchain is pinned in `rust-toolchain.toml`) and run `./scripts/check.sh` until it passes. You don't need the Stellar CLI for tests.
 3. Pick **one** issue from [`BACKLOG.md`](BACKLOG.md) (or a `good first issue` on GitHub) and comment on it before starting. The `reputation-registry` (§10) splits into well-scoped issues.
 
+### Branches, commits and PRs
+
+- **Branch names:** `feat/<issue>-short-name`, `fix/<issue>-short-name`, `test/…`, `docs/…`
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org) — `feat(reputation-registry): add attest`
+- **One issue per PR.** New contract code needs a test for every failure path, and `./scripts/check.sh` must pass. Fill in the PR template.
+- Changing an event shape, function signature or error code is a **breaking change** ([Versioning](#versioning)) — call it out in the PR title.
+
 ## License
 
 Apache-2.0
