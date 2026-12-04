@@ -498,6 +498,16 @@ Stores **payment reputation badges** for businesses so anyone can verify them on
 | `propose_issuer(new_issuer)` / `accept_issuer(new_issuer)` | current issuer / new issuer | Two-step issuer rotation so a typo can't lock the registry |
 | `issuer()` | anyone | Current issuer |
 
+### Events
+
+Topics: `[<event name>, subject]`. Data: a map of the fields below.
+
+| Event | Data | Emitted by |
+|---|---|---|
+| `attested` | `badge`, `level`, `issued_at`, `expires_at`, `evidence_hash` | `attest` |
+| `revoked` | `badge` | `revoke` |
+| `issuer_changed` | `old_issuer`, `new_issuer` | `accept_issuer` |
+
 ## License
 
 Apache-2.0
