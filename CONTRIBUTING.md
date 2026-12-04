@@ -7,6 +7,8 @@ so the bar for changes is deliberately high.
 
 - Read the [README](README.md), especially §3/§4 (the contract spec) and §5 (security requirements).
 - If you're using an AI agent, point it at [`AGENTS.md`](AGENTS.md) too.
+- Pick **one** item from [`BACKLOG.md`](BACKLOG.md) (or a `good first issue`) and
+  comment on its issue before starting, so two people don't build the same thing.
 
 ## Making a change
 
