@@ -41,3 +41,61 @@ and 2 (the two biggest security gaps), then 3, 6, 7, 9, 5, and 10 last (it
 depends on 1).
 
 ---
+
+## 1. Execution timelock for vault payouts and policy changes
+
+**Labels:** `approval-vault` `security` `breaking-change` · **Priority:** 🔴 High · **Size:** L
+
+### Problem
+
+Once a payment proposal reaches `threshold` approvals, **anyone can call
+`execute` in the same ledger** (`contracts/approval-vault/src/lib.rs`,
+`execute`). The same is true of `update_policy`. If `threshold` approver keys
+are compromised (for example 2 of a 2-of-3 vault), an attacker can propose,
+approve and drain the treasury, or replace the approver set, in one go. The
+honest approvers never get a chance to `cancel`.
+
+M-of-N stops a *single* compromised key. A timelock is the standard second
+layer: it gives the rest of the organisation, and the backend's monitoring, a
+window to notice and react.
+
+### Proposed solution
+
+- Add `execution_delay: u64` (seconds) to `Policy`, validated as
+  `0 ≤ execution_delay ≤ MAX_EXECUTION_DELAY` (e.g. 14 days, well inside the
+  30-day TTL window). `0` keeps today's behaviour.
+- Add `ready_at: Option<u64>` to `Proposal` and `PolicyProposal`. When an
+  `approve` / `approve_policy_update` first brings the count of *current*
+  approvals to `threshold`, set `ready_at = now + execution_delay`.
+- `execute` / `update_policy` fail with a new error `TimelockActive` while
+  `now < ready_at`.
+- Approvals are re-filtered against the current policy (existing
+  `count_valid_approvals` rule). If the count drops below `threshold`, clear
+  `ready_at` so the delay restarts once the threshold is met again.
+- `propose` / `propose_policy_update` reject `expires_at < now + delay` with
+  `InvalidExpiry`, so a proposal can't expire before it could ever run.
+- Changes to `execution_delay` itself go through `propose_policy_update` and
+  are subject to the **current** delay. An attacker can't shorten it and
+  drain in one step.
+- `approved` events gain `ready_at`, so the indexer can show a countdown and
+  alert on payouts that are ready.
+
+### Tasks
+
+- [ ] `types.rs`: `Policy.execution_delay`, `Proposal.ready_at`, `PolicyProposal.ready_at`, `MAX_EXECUTION_DELAY`; append errors `TimelockActive` (15) and `InvalidDelay` (16)
+- [ ] Constructor and `validate_policy`: validate the delay
+- [ ] `approve` / `approve_policy_update`: set or clear `ready_at`
+- [ ] `execute` / `update_policy`: enforce `ready_at`
+- [ ] `propose` / `propose_policy_update`: expiry must cover the delay
+- [ ] `events.rs`: `approved` gains `ready_at`; `policy_proposed` / `policy_updated` gain `execution_delay`
+- [ ] Tests: execute before / at / after `ready_at`; delay `0` behaves like today; `ready_at` reset when a removed approver drops the count; expiry shorter than the delay rejected; shortening the delay is itself delayed; delay above the max rejected
+- [ ] Property test: no payout ever happens earlier than `ready_at`
+- [ ] Update README §3, `docs/events.md`, `docs/threat-model.md` (new V-row), `deploy.sh` (`VAULT_EXECUTION_DELAY`), deploy workflow input, `CHANGELOG.md` (major bump)
+
+### Acceptance criteria
+
+- With `execution_delay = D > 0`, `execute` returns `TimelockActive` for every `now < ready_at` and succeeds at `now == ready_at` (given threshold, balance and expiry hold).
+- Any approver can still `cancel` during the delay, and a cancelled proposal can never execute.
+- `execution_delay = 0` passes the existing vault test suite unchanged, apart from new event fields.
+- A policy proposal that lowers `execution_delay` can't be applied before the *old* delay has passed.
+- `./scripts/check.sh` passes, and coverage of `approval-vault/src/lib.rs` stays at 100% lines.
