@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build all contracts to optimized Wasm via the Stellar CLI.
-# Output: target/wasm32v1-none/release/{approval_vault,invoice_registry}.wasm
+# Output: target/wasm32v1-none/release/{approval_vault,invoice_registry,reputation_registry}.wasm
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
