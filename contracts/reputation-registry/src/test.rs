@@ -5,7 +5,7 @@
 extern crate std;
 
 use soroban_sdk::{
-    testutils::{Address as _, MockAuth, MockAuthInvoke},
+    testutils::{storage::Instance as _, Address as _, Ledger as _, MockAuth, MockAuthInvoke},
     Address, BytesN, Env, Symbol, Val,
 };
 
@@ -73,6 +73,23 @@ fn constructor_sets_issuer() {
 fn constructor_requires_no_auth() {
     let s = Setup::new();
     assert!(s.env.auths().is_empty());
+}
+
+// ---------------------------------------------------------------- storage TTL
+
+fn instance_ttl(s: &Setup) -> u32 {
+    s.env
+        .as_contract(&s.registry_id, || s.env.storage().instance().get_ttl())
+}
+
+#[test]
+fn issuer_view_extends_instance_ttl() {
+    let s = Setup::new();
+    let step = 2 * finance_os_common::ttl::DAY_IN_LEDGERS;
+    s.env.ledger().with_mut(|l| l.sequence_number += step);
+    assert!(instance_ttl(&s) < finance_os_common::ttl::INSTANCE_LIFETIME_THRESHOLD);
+    s.registry.issuer();
+    assert!(instance_ttl(&s) >= finance_os_common::ttl::INSTANCE_LIFETIME_THRESHOLD);
 }
 
 // ---------------------------------------------------------------- types
