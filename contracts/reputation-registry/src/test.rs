@@ -216,6 +216,16 @@ fn attest_accepts_levels_one_to_three() {
     }
 }
 
+#[test]
+fn attest_rejects_past_expiry() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let res = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 1, START - 1);
+    assert_eq!(res, Err(Some(Error::InvalidExpiry)));
+    let res = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 1, 0);
+    assert_eq!(res, Err(Some(Error::InvalidExpiry)));
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
