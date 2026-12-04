@@ -2,17 +2,25 @@
 //!
 //! Layout:
 //! * `Issuer` → **instance** storage: the only address allowed to write.
+//! * `Attestation(subject, badge)` → **persistent** storage, one [`Record`]
+//!   per badge a subject holds.
 //!
 //! TTL strategy (see `finance_os_common::ttl`): every entrypoint bumps the
-//! instance TTL.
+//! instance TTL. Every attestation read/write bumps that entry's TTL, so a
+//! badge someone is still checking stays live. Badges nobody reads may be
+//! archived after about 30 days; they remain restorable, and an archived
+//! badge is never reported as current.
 
 use finance_os_common::ttl;
-use soroban_sdk::{contracttype, Address, Env};
+use soroban_sdk::{contracttype, Address, Env, Symbol};
+
+use crate::types::Record;
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Issuer,
+    Attestation(Address, Symbol),
 }
 
 pub fn bump_instance(env: &Env) {
@@ -28,4 +36,10 @@ pub fn get_issuer(env: &Env) -> Address {
 
 pub fn set_issuer(env: &Env, issuer: &Address) {
     env.storage().instance().set(&DataKey::Issuer, issuer);
+}
+
+pub fn set_record(env: &Env, subject: &Address, badge: &Symbol, record: &Record) {
+    let key = DataKey::Attestation(subject.clone(), badge.clone());
+    env.storage().persistent().set(&key, record);
+    ttl::extend_persistent(env, &key);
 }

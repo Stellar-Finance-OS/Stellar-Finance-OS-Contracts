@@ -12,7 +12,10 @@ pub mod types;
 #[cfg(test)]
 mod test;
 
-use soroban_sdk::{contract, contractimpl, Address, Env};
+use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol};
+
+use crate::events::Attested;
+use crate::types::{Error, Record};
 
 #[contract]
 pub struct ReputationRegistry;
@@ -31,5 +34,54 @@ impl ReputationRegistry {
     pub fn issuer(env: Env) -> Address {
         storage::bump_instance(&env);
         storage::get_issuer(&env)
+    }
+
+    /// Create or replace `subject`'s `badge`. Only the issuer can call this.
+    ///
+    /// `badge` must be a known badge id, `level` within 1–3 and `expires_at`
+    /// strictly in the future. `evidence_hash` is a SHA-256 of evidence the
+    /// backend keeps privately: no business data goes on-chain.
+    pub fn attest(
+        env: Env,
+        subject: Address,
+        badge: Symbol,
+        level: u32,
+        expires_at: u64,
+        evidence_hash: BytesN<32>,
+    ) -> Result<(), Error> {
+        storage::get_issuer(&env).require_auth();
+        storage::bump_instance(&env);
+        if !types::is_known_badge(&badge) {
+            return Err(Error::UnknownBadge);
+        }
+        if !types::is_valid_level(level) {
+            return Err(Error::InvalidLevel);
+        }
+        let now = env.ledger().timestamp();
+        if expires_at <= now {
+            return Err(Error::InvalidExpiry);
+        }
+
+        storage::set_record(
+            &env,
+            &subject,
+            &badge,
+            &Record {
+                level,
+                issued_at: now,
+                expires_at,
+                evidence_hash: evidence_hash.clone(),
+            },
+        );
+        Attested {
+            subject,
+            badge,
+            level,
+            issued_at: now,
+            expires_at,
+            evidence_hash,
+        }
+        .publish(&env);
+        Ok(())
     }
 }
