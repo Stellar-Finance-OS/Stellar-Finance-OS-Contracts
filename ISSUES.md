@@ -19,6 +19,7 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 
 | Item | Closed by |
 |---|---|
+| RR-2: `types.rs`: `Error` (codes 1–7), `Attestation`, badge ids, level bounds | `feat/readme-restructure` |
 | RR-1: Scaffold `contracts/reputation-registry` | `feat/readme-restructure` |
 
 ## invoice-registry
