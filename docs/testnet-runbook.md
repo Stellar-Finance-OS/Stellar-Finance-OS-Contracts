@@ -1,6 +1,6 @@
 # Testnet runbook
 
-A start-to-finish walkthrough: deploy both contracts to testnet, then exercise
+A start-to-finish walkthrough: deploy all three contracts to testnet, then exercise
 every main flow by hand. It takes about 15 minutes with the Stellar CLI installed.
 
 > Testnet resets periodically. After a reset, redeploy and merge the new
@@ -12,7 +12,7 @@ Create and fund a few testnet accounts. These live in the CLI's local config
 and must **never** be committed.
 
 ```bash
-for who in deployer alice bob carol acme client; do
+for who in deployer alice bob carol acme client issuer; do
   stellar keys generate $who --network testnet --fund
 done
 ```
@@ -20,13 +20,15 @@ done
 ## 1. Deploy
 
 Either run **Actions → Deploy (testnet)** with approvers
-`["$(stellar keys address alice)","$(stellar keys address bob)","$(stellar keys address carol)"]`
-and threshold `2`, then merge the PR it opens. Or deploy locally:
+`["$(stellar keys address alice)","$(stellar keys address bob)","$(stellar keys address carol)"]`,
+threshold `2` and reputation issuer `$(stellar keys address issuer)`, then
+merge the PR it opens. Or deploy locally:
 
 ```bash
 STELLAR_ACCOUNT=deployer \
 VAULT_APPROVERS="[\"$(stellar keys address alice)\",\"$(stellar keys address bob)\",\"$(stellar keys address carol)\"]" \
 VAULT_THRESHOLD=2 \
+REPUTATION_ISSUER="$(stellar keys address issuer)" \
 ./scripts/deploy.sh testnet
 ```
 
