@@ -258,6 +258,16 @@ fn attest_rejects_unknown_badge() {
     assert_eq!(s.registry.get(&subject, &fake), None);
 }
 
+#[test]
+fn attest_accepts_every_known_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    for badge in KNOWN_BADGES {
+        s.attest(&subject, &badge, 1);
+        assert!(s.registry.get(&subject, &badge).is_some());
+    }
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
