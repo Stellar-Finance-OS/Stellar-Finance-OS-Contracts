@@ -806,6 +806,18 @@ fn existing_badges_survive_rotation() {
     );
 }
 
+#[test]
+fn pending_proposal_does_not_block_the_current_issuer() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    // While a rotation is pending, the current issuer keeps full rights.
+    s.attest(&subject, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &subject, &types::BADGE_ON_TIME)
+        .unwrap();
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
