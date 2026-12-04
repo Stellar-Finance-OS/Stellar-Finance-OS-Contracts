@@ -12,6 +12,7 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 |---|---|---|
 | **`approval-vault`** | Treasury funds leave only after **M-of-N approvers** sign off, enforced on-chain rather than by the backend. | ✅ built, tested |
 | **`invoice-registry`** | Clients pay invoices **through the contract**, so every payment carries an event that names the exact invoice it settles. | ✅ built, tested |
+| **`reputation-registry`** | A business's **payment reputation badges** (e.g. _On-Time Payer_) are publicly verifiable and can only be written by the registered issuer. No business data on-chain. | ⬜ planned — [§10](#10-contract-planned-reputation-registry) |
 
 > [!IMPORTANT]
 > **Phase 2, testnet only.** The MVP runs on plain Stellar payments with off-chain approvals in the backend. These contracts layer on top once there are pilot users. They have **not been audited** and must not be deployed to mainnet until they are (see [§5](#5-security)).
