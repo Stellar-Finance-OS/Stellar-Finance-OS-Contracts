@@ -74,6 +74,56 @@ The platform itself (API, indexer, web app) lives in the two sibling repos below
 
 ## 1. How it works
 
+### The big picture
+
+Three contracts, each guarding one kind of promise, connected by token transfers and read by the backend through events:
+
+```mermaid
+flowchart LR
+    subgraph People
+        Biz[Business]
+        Cl[Client]
+        Ap[Approvers<br/>M-of-N]
+        Pub[Anyone<br/>verifying a profile]
+    end
+
+    subgraph Chain["Stellar network (Soroban)"]
+        IR[invoice-registry]
+        V[approval-vault]
+        RR[reputation-registry]
+        T[(Token SAC<br/>e.g. USDC)]
+    end
+
+    subgraph Backend["Stellar-Finance-OS-API"]
+        Idx[Event indexer]
+        BE[Badge engine]
+        Iss[Issuer multisig]
+    end
+
+    App[Stellar-Finance-OS-App<br/>web + wallet]
+
+    Biz -- register invoice --> IR
+    Cl -- pay invoice --> IR
+    IR -- transfer client → payee --> T
+    T -- funds land in --> V
+    Ap -- propose / approve / execute --> V
+    V -- transfer vault → recipient --> T
+    IR -. registered / paid events .-> Idx
+    V -. proposed / approved / executed events .-> Idx
+    Idx --> BE
+    BE -- earned badge + evidence hash --> Iss
+    Iss -- attest / revoke --> RR
+    RR -. attested / revoked events .-> Idx
+    Pub -- get / badges --> RR
+    App --> Biz
+    App --> Ap
+    App --> Pub
+```
+
+- **Money only moves through the token contract.** The registry never holds funds: a payment goes straight from the client to the invoice's `payee`. The vault holds funds and releases them only through `execute`.
+- **The backend never has custody or special rights.** It reads events, prepares transactions for users to sign, and computes badges. Users and approvers sign with their own wallets.
+- **Reputation is computed off-chain, recorded on-chain.** The badge engine decides, the issuer multisig signs, and the registry makes the result public and tamper-evident.
+
 ### Paying out from the treasury (`approval-vault`)
 
 The vault holds the organisation's tokens, such as USDC via its Stellar Asset Contract. Any approver can propose a payment, and it executes only once enough approvers agree.
