@@ -697,6 +697,18 @@ fn propose_issuer_emits_no_event() {
         .is_empty());
 }
 
+#[test]
+fn propose_issuer_rejects_wrong_signer() {
+    let s = Setup::new();
+    let mallory = Address::generate(&s.env);
+    assert_eq!(s.try_propose_issuer(&mallory, &mallory), Err(None));
+    assert_eq!(
+        s.try_accept_issuer(&mallory, &mallory),
+        Err(Some(Error::NoPendingIssuer))
+    );
+    assert_eq!(s.registry.issuer(), s.issuer);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
