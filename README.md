@@ -26,8 +26,8 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 | Repo | Role |
 |---|---|
 | **Stellar-Finance-OS-Contracts** (this repo) | Soroban contracts, deployment records, generated TS bindings |
-| [finance-os-api](https://github.com/Stellar-Finance-OS/finance-os-api) | API, the event indexer that mirrors contract state, and the badge engine that issues attestations |
-| [finance-os-app](https://github.com/Stellar-Finance-OS/finance-os-app) | Frontend, wallet integration and public trust profiles |
+| [Stellar-Finance-OS-API](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-API) (formerly `Stellar-Finance-OS-Backend`) | API, the event indexer that mirrors contract state, and the badge engine that issues attestations |
+| [Stellar-Finance-OS-App](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-App) (formerly `Stellar-Finance-OS-Web`) | Frontend, wallet integration and public trust profiles |
 
 ## Contents
 
@@ -494,7 +494,7 @@ Stellar protocol releases move quickly. When upgrading, follow the current [Stel
 > [!NOTE]
 > **Implemented, testnet only, not audited.** Function names, events and error codes below are now public API: the [versioning rules](#versioning) apply. Deviations from the original design proposal are listed at the end of this section.
 
-Stores **payment reputation badges** for businesses so anyone can verify them on-chain. The backend's badge engine decides *whether* a business earned a badge from its verified payment history (rules in the [backend README §17](https://github.com/Stellar-Finance-OS/finance-os-api#17-trust-ladder--onboarding--payment-reputation)); this contract records the result.
+Stores **payment reputation badges** for businesses so anyone can verify them on-chain. The backend's badge engine decides *whether* a business earned a badge from its verified payment history (rules in the [backend README §17](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-API#17-trust-ladder--onboarding--payment-reputation)); this contract records the result.
 
 | Badge id (`Symbol`) | Meaning | Levels |
 |---|---|---|
