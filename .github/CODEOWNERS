@@ -1,0 +1,10 @@
+# Code owners (README §12). Reviews from these owners are requested
+# automatically on PRs that touch the paths below. Later rules win.
+#
+# These paths guard funds or deployments, so every change needs an owner's
+# review: contract code, CI/workflows, and the deploy script.
+
+/contracts/          @Favourice01
+/packages/common/    @Favourice01
+/.github/            @Favourice01
+/scripts/deploy.sh   @Favourice01
