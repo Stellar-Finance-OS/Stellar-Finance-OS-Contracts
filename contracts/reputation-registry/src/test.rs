@@ -26,3 +26,13 @@ fn unknown_badges_are_rejected() {
         assert!(!types::is_known_badge(&Symbol::new(&env, id)), "{id}");
     }
 }
+
+#[test]
+fn levels_one_to_three_are_valid() {
+    assert!(!types::is_valid_level(0));
+    assert!(types::is_valid_level(1));
+    assert!(types::is_valid_level(2));
+    assert!(types::is_valid_level(3));
+    assert!(!types::is_valid_level(4));
+    assert!(!types::is_valid_level(u32::MAX));
+}
