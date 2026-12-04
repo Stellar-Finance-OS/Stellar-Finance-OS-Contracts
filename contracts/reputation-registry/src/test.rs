@@ -891,6 +891,22 @@ fn propose_issuer_requires_exactly_the_issuer_auth() {
     );
 }
 
+#[test]
+fn accept_issuer_requires_exactly_the_new_issuer_auth() {
+    let s = Setup::new();
+    let next = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &next).unwrap();
+    s.try_accept_issuer(&next, &next).unwrap();
+    let args = (next.clone(),).into_val(&s.env);
+    assert_eq!(
+        s.env.auths(),
+        std::vec![(
+            next.clone(),
+            contract_call(&s.env, &s.registry_id, "accept_issuer", args)
+        )]
+    );
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
