@@ -13,7 +13,6 @@ failure path (README §5), and `./scripts/check.sh` must pass.
 | # | Item | Notes |
 |---|---|---|
 | RR-12 | Docs: threat model, coverage report, testnet runbook | |
-| RR-13 | `deploy.sh` + `deployments/*.json` include `reputationRegistry` | Constructor needs `REPUTATION_ISSUER` |
 | RR-14 | `bindings.sh`, `verify-deployment.sh`, `build.sh` include the new contract | |
 | RR-15 | Deploy workflow: issuer input + smoke test | |
 

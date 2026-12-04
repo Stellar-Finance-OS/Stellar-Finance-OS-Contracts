@@ -19,6 +19,7 @@ the PR or commit that closed it. Public-surface changes are also recorded in
 
 | Item | Closed by |
 |---|---|
+| RR-13: `deploy.sh` + `deployments/*.json` include `reputationRegistry` | `feat/readme-restructure` |
 | RR-11: Property tests | `feat/readme-restructure` |
 | RR-10: `propose_issuer` / `accept_issuer` two-step rotation | `feat/readme-restructure` |
 | RR-3: `storage.rs`: issuer, pending issuer, attestations, per-subject badge index | `feat/readme-restructure` |
