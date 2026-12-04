@@ -23,7 +23,7 @@ can be compared directly with the hash on-chain.
 ./scripts/verify-deployment.sh testnet
 ```
 
-This fetches the on-chain Wasm for both contracts, then checks its hash against
+This fetches the on-chain Wasm for every contract, then checks its hash against
 `deployments/testnet.json` and any local build in `target/`.
 
 ## Full check from a clean checkout
@@ -37,7 +37,7 @@ git checkout "$REV"
 
 ## Checking a release
 
-Each `vX.Y.Z` GitHub release carries both Wasm files and `SHA256SUMS`:
+Each `vX.Y.Z` GitHub release carries every contract's Wasm file and `SHA256SUMS`:
 
 ```bash
 sha256sum -c SHA256SUMS
