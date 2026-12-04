@@ -6,11 +6,11 @@ extern crate std;
 
 use soroban_sdk::{
     testutils::{storage::Instance as _, Address as _, Ledger as _, MockAuth, MockAuthInvoke},
-    Address, BytesN, Env, Symbol, Val,
+    Address, BytesN, Env, IntoVal, Symbol, Val,
 };
 
 use crate::{
-    types::{self, Attestation, Record, KNOWN_BADGES},
+    types::{self, Attestation, Error, Record, KNOWN_BADGES},
     ReputationRegistry, ReputationRegistryClient,
 };
 
@@ -32,12 +32,62 @@ impl Setup<'_> {
         let issuer = Address::generate(&env);
         let registry_id = env.register(ReputationRegistry, (issuer.clone(),));
         let registry = ReputationRegistryClient::new(&env, &registry_id);
+        env.ledger().with_mut(|l| l.timestamp = START);
         Setup {
             env,
             registry_id,
             registry,
             issuer,
         }
+    }
+}
+
+/// Ledger time every fixture starts at.
+const START: u64 = 1_000_000;
+/// A comfortable validity window for attestations in tests.
+const YEAR: u64 = 365 * 24 * 60 * 60;
+
+impl Setup<'_> {
+    fn hash(&self, n: u8) -> BytesN<32> {
+        BytesN::from_array(&self.env, &[n; 32])
+    }
+
+    fn now(&self) -> u64 {
+        self.env.ledger().timestamp()
+    }
+
+    fn try_attest(
+        &self,
+        signer: &Address,
+        subject: &Address,
+        badge: &Symbol,
+        level: u32,
+        expires_at: u64,
+    ) -> Result<(), Option<Error>> {
+        let evidence = self.hash(0xE0);
+        let args = (
+            subject.clone(),
+            badge.clone(),
+            level,
+            expires_at,
+            evidence.clone(),
+        )
+            .into_val(&self.env);
+        auth(&self.env, signer, &self.registry_id, "attest", args);
+        match self
+            .registry
+            .try_attest(subject, badge, &level, &expires_at, &evidence)
+        {
+            Ok(Ok(())) => Ok(()),
+            Err(Ok(e)) => Err(Some(e)),
+            _ => Err(None),
+        }
+    }
+
+    /// Issuer attests `badge` at `level` for `subject`, valid for a year.
+    fn attest(&self, subject: &Address, badge: &Symbol, level: u32) {
+        self.try_attest(&self.issuer, subject, badge, level, self.now() + YEAR)
+            .expect("attest ok");
     }
 }
 
@@ -73,6 +123,22 @@ fn constructor_sets_issuer() {
 fn constructor_requires_no_auth() {
     let s = Setup::new();
     assert!(s.env.auths().is_empty());
+}
+
+// ---------------------------------------------------------------- attest
+
+#[test]
+fn attest_creates_badge() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    s.attest(&subject, &types::BADGE_ON_TIME, 2);
+    let a = s.registry.get(&subject, &types::BADGE_ON_TIME).unwrap();
+    assert_eq!(a.badge, types::BADGE_ON_TIME);
+    assert_eq!(a.level, 2);
+    assert_eq!(a.issued_at, START);
+    assert_eq!(a.expires_at, START + YEAR);
+    assert_eq!(a.evidence_hash, s.hash(0xE0));
+    assert!(!a.expired);
 }
 
 // ---------------------------------------------------------------- storage TTL
