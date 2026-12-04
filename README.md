@@ -267,6 +267,21 @@ The link between the two worlds is always a **hash**:
 | Invoice | Open → Paid (fully paid), Open → Void (nothing paid), Open → Closed (partially paid) | Paid, Void, Closed |
 | Badge | Absent → Active (`attest`) → Expired (time passes) → Active again (re-attest); any → Absent (`revoke`) | (none; badges can be re-attested) |
 
+### Glossary
+
+| Term | Meaning |
+|---|---|
+| **Soroban** | Stellar's smart-contract platform. Contracts are written in Rust and compiled to Wasm. |
+| **SAC** (Stellar Asset Contract) | The built-in token contract that exposes a classic Stellar asset (e.g. USDC) through the standard token interface. |
+| **M-of-N / threshold** | A payout needs approvals from `M` (= `threshold`) of the `N` addresses in the vault's approver set. |
+| **Proposal** | A pending payout or policy change waiting for approvals. Payout and policy proposals share one id sequence. |
+| **Payee** | The address an invoice's payments go to: the business itself, or e.g. its vault. |
+| **Subject** | The address a badge belongs to. |
+| **Issuer** | The single address (ideally a multisig) allowed to write badges. Rotated in two steps. |
+| **TTL** | Time-to-live of a storage entry. Entries are archived when it runs out, and can be restored. |
+| **Event** | A record a contract emits on every state change. The backend indexer mirrors contract state from events. |
+| **Ledger timestamp** | The network's clock. All expiry checks (`now >= expires_at`) use it, never the caller's clock. |
+
 ---
 
 ## 2. Getting started
