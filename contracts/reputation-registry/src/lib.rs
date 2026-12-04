@@ -14,7 +14,7 @@ mod test;
 
 use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol, Vec};
 
-use crate::events::{Attested, Revoked};
+use crate::events::{Attested, IssuerChanged, Revoked};
 use crate::types::{Attestation, Error, Record};
 
 #[contract]
@@ -43,6 +43,28 @@ impl ReputationRegistry {
         storage::get_issuer(&env).require_auth();
         storage::bump_instance(&env);
         storage::set_pending_issuer(&env, &new_issuer);
+    }
+
+    /// Step 2 of an issuer rotation: the proposed issuer accepts. Requires
+    /// `new_issuer`'s auth, so the old issuer can't hand the registry to an
+    /// address that can't sign. Fails with `NoPendingIssuer` unless
+    /// `new_issuer` is exactly the pending proposal.
+    pub fn accept_issuer(env: Env, new_issuer: Address) -> Result<(), Error> {
+        new_issuer.require_auth();
+        storage::bump_instance(&env);
+        if storage::get_pending_issuer(&env) != Some(new_issuer.clone()) {
+            return Err(Error::NoPendingIssuer);
+        }
+        let old_issuer = storage::get_issuer(&env);
+        storage::set_issuer(&env, &new_issuer);
+        storage::clear_pending_issuer(&env);
+
+        IssuerChanged {
+            old_issuer,
+            new_issuer,
+        }
+        .publish(&env);
+        Ok(())
     }
 
     /// Create or replace `subject`'s `badge`. Only the issuer can call this.

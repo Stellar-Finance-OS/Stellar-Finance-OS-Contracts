@@ -50,6 +50,14 @@ pub fn set_pending_issuer(env: &Env, new_issuer: &Address) {
         .set(&DataKey::PendingIssuer, new_issuer);
 }
 
+pub fn get_pending_issuer(env: &Env) -> Option<Address> {
+    env.storage().instance().get(&DataKey::PendingIssuer)
+}
+
+pub fn clear_pending_issuer(env: &Env) {
+    env.storage().instance().remove(&DataKey::PendingIssuer);
+}
+
 pub fn get_record(env: &Env, subject: &Address, badge: &Symbol) -> Option<Record> {
     let key = DataKey::Attestation(subject.clone(), badge.clone());
     let record = env.storage().persistent().get(&key);
