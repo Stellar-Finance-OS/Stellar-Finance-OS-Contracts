@@ -12,12 +12,12 @@ property-test modules are excluded from the figures.
 | contracts/invoice-registry/src/lib.rs | 100.00% | 99.43% | 100.00% |
 | contracts/invoice-registry/src/storage.rs | 95.45% | 97.56% | 80.00% |
 | contracts/invoice-registry/src/types.rs | 0.00% | 0.00% | 0.00% |
-| contracts/reputation-registry/src/lib.rs | 100.00% | 98.77% | 100.00% |
-| contracts/reputation-registry/src/storage.rs | 98.44% | 99.04% | 92.31% |
+| contracts/reputation-registry/src/lib.rs | 100.00% | 98.76% | 100.00% |
+| contracts/reputation-registry/src/storage.rs | 98.55% | 99.10% | 92.86% |
 | contracts/reputation-registry/src/types.rs | 89.47% | 90.00% | 66.67% |
 | packages/common/src/amount.rs | 100.00% | 100.00% | 100.00% |
 | packages/common/src/ttl.rs | 100.00% | 100.00% | 100.00% |
-| **Total** | **98.47%** | **98.42%** | **86.42%** |
+| **Total** | **98.48%** | **98.43%** | **86.59%** |
 
 ## Uncovered lines
 
