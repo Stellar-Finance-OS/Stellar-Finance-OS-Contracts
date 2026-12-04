@@ -226,6 +226,14 @@ fn attest_rejects_past_expiry() {
     assert_eq!(res, Err(Some(Error::InvalidExpiry)));
 }
 
+#[test]
+fn attest_rejects_expiry_equal_to_now() {
+    let s = Setup::new();
+    let subject = Address::generate(&s.env);
+    let res = s.try_attest(&s.issuer, &subject, &types::BADGE_ON_TIME, 1, START);
+    assert_eq!(res, Err(Some(Error::InvalidExpiry)));
+}
+
 // ---------------------------------------------------------------- storage TTL
 
 fn instance_ttl(s: &Setup) -> u32 {
