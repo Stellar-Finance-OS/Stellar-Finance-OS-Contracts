@@ -4,6 +4,8 @@
 //! * `Issuer` → **instance** storage: the only address allowed to write.
 //! * `Attestation(subject, badge)` → **persistent** storage, one [`Record`]
 //!   per badge a subject holds.
+//! * `Badges(subject)` → **persistent** storage: the badge ids the subject
+//!   holds, at most `MAX_BADGES_PER_SUBJECT`. Absent when it holds none.
 //!
 //! TTL strategy (see `finance_os_common::ttl`): every entrypoint bumps the
 //! instance TTL. Every attestation read/write bumps that entry's TTL, so a
@@ -12,7 +14,7 @@
 //! badge is never reported as current.
 
 use finance_os_common::ttl;
-use soroban_sdk::{contracttype, Address, Env, Symbol};
+use soroban_sdk::{contracttype, Address, Env, Symbol, Vec};
 
 use crate::types::Record;
 
@@ -21,6 +23,7 @@ use crate::types::Record;
 pub enum DataKey {
     Issuer,
     Attestation(Address, Symbol),
+    Badges(Address),
 }
 
 pub fn bump_instance(env: &Env) {
@@ -50,5 +53,22 @@ pub fn get_record(env: &Env, subject: &Address, badge: &Symbol) -> Option<Record
 pub fn set_record(env: &Env, subject: &Address, badge: &Symbol, record: &Record) {
     let key = DataKey::Attestation(subject.clone(), badge.clone());
     env.storage().persistent().set(&key, record);
+    ttl::extend_persistent(env, &key);
+}
+
+pub fn get_badges(env: &Env, subject: &Address) -> Vec<Symbol> {
+    let key = DataKey::Badges(subject.clone());
+    match env.storage().persistent().get(&key) {
+        Some(badges) => {
+            ttl::extend_persistent(env, &key);
+            badges
+        }
+        None => Vec::new(env),
+    }
+}
+
+pub fn set_badges(env: &Env, subject: &Address, badges: &Vec<Symbol>) {
+    let key = DataKey::Badges(subject.clone());
+    env.storage().persistent().set(&key, badges);
     ttl::extend_persistent(env, &key);
 }

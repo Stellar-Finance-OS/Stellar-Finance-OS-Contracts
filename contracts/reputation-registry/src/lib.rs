@@ -12,7 +12,7 @@ pub mod types;
 #[cfg(test)]
 mod test;
 
-use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol};
+use soroban_sdk::{contract, contractimpl, Address, BytesN, Env, Symbol, Vec};
 
 use crate::events::Attested;
 use crate::types::{Attestation, Error, Record};
@@ -61,6 +61,10 @@ impl ReputationRegistry {
         if expires_at <= now {
             return Err(Error::InvalidExpiry);
         }
+        let mut badges = storage::get_badges(&env, &subject);
+        if add_badge_id(&mut badges, &badge)? {
+            storage::set_badges(&env, &subject, &badges);
+        }
 
         storage::set_record(
             &env,
@@ -94,4 +98,19 @@ impl ReputationRegistry {
         storage::get_record(&env, &subject, &badge)
             .map(|record| Attestation::from_record(badge, record, now))
     }
+}
+
+/// Add `badge` to a subject's badge index. Returns `true` if it was added and
+/// `false` if the subject already held it (a re-attestation). Fails with
+/// `TooManyBadges` rather than letting the index grow past
+/// `MAX_BADGES_PER_SUBJECT`.
+fn add_badge_id(badges: &mut Vec<Symbol>, badge: &Symbol) -> Result<bool, Error> {
+    if badges.contains(badge) {
+        return Ok(false);
+    }
+    if badges.len() >= types::MAX_BADGES_PER_SUBJECT {
+        return Err(Error::TooManyBadges);
+    }
+    badges.push_back(badge.clone());
+    Ok(true)
 }
