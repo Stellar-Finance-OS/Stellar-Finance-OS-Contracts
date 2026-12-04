@@ -591,7 +591,7 @@ This repo takes part in the **Stellar Wave** program on Drips: issues labelled `
 
 1. Read this README, [`AGENTS.md`](AGENTS.md) and the [threat model](docs/threat-model.md).
 2. Install Rust (the toolchain is pinned in `rust-toolchain.toml`) and run `./scripts/check.sh` until it passes. You don't need the Stellar CLI for tests.
-3. Pick **one** issue from [`BACKLOG.md`](BACKLOG.md) (or a `good first issue` on GitHub) and comment on it before starting. The `reputation-registry` (§10) splits into well-scoped issues.
+3. Pick **one** issue from [`BACKLOG.md`](BACKLOG.md) (or a `good first issue` on GitHub) and comment on it before starting. [`ISSUES.md`](ISSUES.md) shows how earlier work, such as the `reputation-registry` (§10), was split into well-scoped items.
 
 ### Branches, commits and PRs
 
