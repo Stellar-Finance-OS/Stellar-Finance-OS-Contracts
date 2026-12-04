@@ -26,8 +26,8 @@ Soroban smart contracts that add on-chain guarantees to **Stellar Finance OS**, 
 | Repo | Role |
 |---|---|
 | **Stellar-Finance-OS-Contracts** (this repo) | Soroban contracts, deployment records, generated TS bindings |
-| [Stellar-Finance-OS-Backend](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-Backend) | API and the event indexer that mirrors contract state |
-| [Stellar-Finance-OS-Web](https://github.com/Stellar-Finance-OS/Stellar-Finance-OS-Web) | Frontend and wallet integration |
+| [finance-os-api](https://github.com/Stellar-Finance-OS/finance-os-api) | API, the event indexer that mirrors contract state, and the badge engine that issues attestations |
+| [finance-os-app](https://github.com/Stellar-Finance-OS/finance-os-app) | Frontend, wallet integration and public trust profiles |
 
 ## Contents
 
