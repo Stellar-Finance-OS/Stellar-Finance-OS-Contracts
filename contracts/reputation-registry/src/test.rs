@@ -743,6 +743,21 @@ fn accept_issuer_rejects_wrong_signer() {
     assert_eq!(s.registry.issuer(), s.issuer);
 }
 
+#[test]
+fn second_proposal_replaces_first() {
+    let s = Setup::new();
+    let typo = Address::generate(&s.env);
+    let intended = Address::generate(&s.env);
+    s.try_propose_issuer(&s.issuer, &typo).unwrap();
+    s.try_propose_issuer(&s.issuer, &intended).unwrap();
+    assert_eq!(
+        s.try_accept_issuer(&typo, &typo),
+        Err(Some(Error::NoPendingIssuer))
+    );
+    s.try_accept_issuer(&intended, &intended).unwrap();
+    assert_eq!(s.registry.issuer(), intended);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
