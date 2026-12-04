@@ -580,6 +580,18 @@ fn revoke_keeps_other_badges() {
     );
 }
 
+#[test]
+fn revoke_leaves_other_subjects_alone() {
+    let s = Setup::new();
+    let a = Address::generate(&s.env);
+    let b = Address::generate(&s.env);
+    s.attest(&a, &types::BADGE_ON_TIME, 1);
+    s.attest(&b, &types::BADGE_ON_TIME, 1);
+    s.try_revoke(&s.issuer, &a, &types::BADGE_ON_TIME).unwrap();
+    assert!(s.registry.get(&b, &types::BADGE_ON_TIME).is_some());
+    assert_eq!(s.registry.badges(&b).len(), 1);
+}
+
 // ---------------------------------------------------------------- recorded auth trees
 
 /// The recorded authorisation for a direct call to `contract.fn_name(args)`.
